@@ -128,7 +128,7 @@ Copiar [../.env.example](../.env.example) como `.env`. Nunca subir `.env` a GitH
 | `TESSERACT_CMD` | Ruta a `tesseract.exe` |
 | `PT4_DB_HOST`, `PT4_DB_PORT`, `PT4_DB_NAME`, `PT4_DB_USER`, `PT4_DB_PASSWORD` | PostgreSQL de PT4 |
 | `PT4_HAND_ENUM_TYPE` | `enum_type` de notas/tags de mano (`H`) |
-| `API_UPLOAD_URL` | Endpoint `api_upload.php` (ahora dev) |
+| `API_UPLOAD_URL` | Endpoint `api_upload.php` (producción: `https://poker-library.com/api_upload.php`) |
 | `API_TOKEN` | Token, igual que en `config_api.php` del servidor |
 | `HERO_ALIAS` | Nick con el que apareces en la web (`users_hand_review`) |
 | `DEFAULT_TIPO_RIVAL` | `Desconocido (Default)`, `Fish`, `Reg Agresivo`, `Nit`, `Whale / Ballena`, `Loco-Maniatico`, `Pagón` |
@@ -182,8 +182,10 @@ En la BD las categorías ya se llaman como los spots (confirmado 16/11/2026).
 | **DEV** (pruebas) | `dev` | https://dev.poker-library.com/drag-and_dropV4.html | https://dev.poker-library.com/BUSCADORV2.html |
 | **PRODUCCIÓN** | `main` | https://poker-library.com/drag-and_dropV4.html | https://poker-library.com/BUSCADORV2.html (también https://buscar.poker-library.com/BUSCADORV2.html) |
 
-- Endpoint del script en DEV: `https://dev.poker-library.com/api_upload.php` (`API_UPLOAD_URL` en `.env`).
-- Ahora mismo el watcher sube a **DEV**: las manos subidas aparecen en el buscador de DEV.
+- Endpoint del script: **PRODUCCIÓN** `https://poker-library.com/api_upload.php` desde el
+  08/12/2026 (`API_UPLOAD_URL` en `.env`). Para pruebas: `https://dev.poker-library.com/api_upload.php`.
+- DEV y PRODUCCIÓN comparten la base de datos y las imágenes (`uploads/`): una mano subida por
+  cualquiera de los dos se ve en los dos buscadores.
 - Deploy: cada push a `dev` o `main` del repo poker_library se sube por FTP con GitHub Actions
   (`dev` → carpeta `poker-library-dev/`, `main` → `poker-library/`). Tarda 1-2 min.
 - Repo local: `C:\Users\Administrador\Desktop\poker_library` (lista de URLs también en su `urls-dev.txt`).

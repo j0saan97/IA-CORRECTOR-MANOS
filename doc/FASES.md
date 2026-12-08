@@ -7,7 +7,7 @@
 | 2 — Servidor | Completada (en dev) |
 | 3 — Subida real de una mano | Completada |
 | 4 — ~~Apuntes + IA~~ → Solo manos con nota | Completada (08/12/2026: IA eliminada) |
-| 5 — Automático | **En curso**: watcher y arranque con Windows hechos; falta pasar a producción |
+| 5 — Automático | Completada (08/12/2026: sube a producción) |
 | 6 — Subida desde PT4 sin capturas (objetivo final) | **En curso** en la rama `fase6-subida-pt4-imagen-generada`: código y tests hechos, falta activarlo |
 
 ## Pendientes fuera de fase
@@ -111,8 +111,8 @@ Cambio de enfoque el 08/12/2026: las manos las corrige el profesor en la web, si
 - [x] Producción comprobada (08/12/2026): `https://poker-library.com/api_upload.php` existe, tiene
   `config_api.php` y el token del `.env` es válido (`check()` sin subir nada). Las imágenes subidas
   se ven igual desde poker-library.com, buscar y dev (misma BD, `uploads/` accesible en los tres).
-- [ ] Pasar a producción: cambiar `API_UPLOAD_URL` en `.env` a
-  `https://poker-library.com/api_upload.php` y reiniciar la tarea de Windows.
+- [x] Pasado a producción (08/12/2026): `API_UPLOAD_URL=https://poker-library.com/api_upload.php`
+  en `.env`, tarea reiniciada y `--check` en `[OK]`.
 - [ ] Opcional: `HAND_REVIEW_DIR` → `G:/Mi unidad/Hand_Review` (Google Drive).
 
 ## Fase 6 — Subida desde PT4 sin capturas (objetivo final)
