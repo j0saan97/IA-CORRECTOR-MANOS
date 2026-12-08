@@ -16,7 +16,10 @@
   excluye el de la raíz). Hacer:
   1. Cambiar la contraseña del usuario MySQL en cPanel (y actualizar `db_connect.php` en el servidor).
   2. `git rm --cached poker-library-buscar/db_connect.php` y añadir `**/db_connect.php` al `.gitignore`.
-- [ ] Confirmar las URLs de PRODUCCIÓN de subir/buscar manos en [DOCUMENTACION.md](DOCUMENTACION.md#entornos-web-repo-poker_library).
+- [x] URLs de PRODUCCIÓN confirmadas (08/12/2026) en [DOCUMENTACION.md](DOCUMENTACION.md#entornos-web-repo-poker_library).
+- [x] Buscador (08/12/2026): estado Pendiente/Revisada real, corrección visible sin login,
+  cualquier usuario puede corregir, contexto encima de la imagen y texto más grande en
+  ordenador. Ver [DOCUMENTACION.md](DOCUMENTACION.md#buscador-modal-de-la-mano).
 - [ ] (Opcional) Entorno localhost con XAMPP: copia de la BD o Remote MySQL de cPanel.
 
 ## Fase 0 — Preparación
@@ -78,7 +81,7 @@ Cambio de enfoque el 08/12/2026: las manos las corrige el profesor en la web, si
   las variables de Ollama y su comprobación en `--check`. Ya no se crea `<SPOT>/<hand_id>.txt`.
 - [x] Sin nota en PT4 no se sube: estado `sin_nota` en `state.db`, aviso una vez, y el watcher
   re-consulta PT4 cada 30 s con el `hand_no` guardado (sin OCR). Tests en `tests/test_pipeline.py`.
-- [x] Revisado en poker_library: el profesor (usuario `top_reg`) escribe la corrección en
+- [x] Revisado en poker_library: el profesor (cualquier usuario logueado) escribe la corrección en
   `BUSCADORV2.html` → `comentario.php` (`correccion`, `estado_revision = revisada`).
   La `duda` no se edita desde la web.
 - [ ] Probar con una mano real: captura sin nota → aviso; escribir la nota (y cerrar la

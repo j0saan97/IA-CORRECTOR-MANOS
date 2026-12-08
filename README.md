@@ -3,7 +3,8 @@
 Guarda una captura de PT4 en `Hand_Review/<SPOT>/`, escribe tu duda en la **nota de mano**
 de PT4 y la mano aparece en buscar.poker-library.com con imagen, duda y categoría.
 Sin nota no se sube: el script espera a que la escribas. La corrección la hace el profesor
-en la web (usuario `top_reg`, botón "Guardar corrección"). No hay IA.
+en la web (cualquier usuario logueado, botón "Guardar corrección"); la corrección la ve
+todo el mundo y la mano pasa a "✓ Revisada". No hay IA.
 
 Documentación completa en [doc/](doc/README.md): arquitectura, requisitos, fases,
 documentación técnica e investigación de problemas.

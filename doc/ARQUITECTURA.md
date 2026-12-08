@@ -18,8 +18,9 @@ la mano aparezca en buscar.poker-library.com con:
 pendiente (`sin_nota`) y el watcher vuelve a mirar PT4 cada 30 s; en cuanto la nota
 existe, se sube.
 
-La corrección la escribe el profesor en `BUSCADORV2.html` (usuario `top_reg` →
-`comentario.php` guarda `correccion` y marca la mano como `revisada`). No hay IA.
+La corrección la escribe el profesor en `BUSCADORV2.html` (cualquier usuario logueado →
+`comentario.php` guarda `correccion` y marca la mano como `revisada`). La corrección y el
+estado los ve cualquiera, aunque no esté logueado. No hay IA.
 
 Salas: de momento solo se valida **PokerStars**. El código ya soporta Winamax y
 Yatahay, que se validarán en versiones posteriores.
@@ -117,8 +118,11 @@ IA-CORRECTOR-MANOS/
    (la nota va en `duda`).
 10. `api_upload.php` valida el token, rechaza duplicados (`hand_id`), guarda la
     imagen en `uploads/`, inserta en `manos_review` y enlaza la categoría.
-11. La mano aparece en `BUSCADORV2.html`. El profesor entra con su usuario `top_reg`
-    y escribe la CORRECCIÓN (`comentario.php` → `correccion`, `estado_revision = revisada`).
+11. La mano aparece en `BUSCADORV2.html` como "⚠ Pendiente". El profesor entra con su
+    usuario (cualquiera de `users_hand_review`) y escribe la CORRECCIÓN
+    (`comentario.php` → `correccion`, `estado_revision = revisada`). La mano pasa a
+    "✓ Revisada" y la corrección se ve para todos. Ver
+    [DOCUMENTACION.md](DOCUMENTACION.md#buscador-modal-de-la-mano).
 
 La duda no se puede editar desde la web una vez subida (`comentario.php` solo toca
 `correccion`); por eso se espera a que la nota exista antes de subir.

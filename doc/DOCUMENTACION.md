@@ -104,7 +104,7 @@ Copiar [../.env.example](../.env.example) como `.env`. Nunca subir `.env` a GitH
 | historial completo | solo local: parseo (no se envía) |
 | no se envía (no hay IA) | `analisis_ia` (queda NULL) |
 | imagen | `ruta_imagen` (solo el nombre; la web antepone `uploads/`) |
-| el profesor en el buscador (usuario `top_reg`, `comentario.php`) | `correccion` y `estado_revision = 'revisada'` |
+| el profesor en el buscador (cualquier usuario logueado, `comentario.php`) | `correccion` y `estado_revision = 'revisada'` |
 | `'pendiente'` | `estado_revision` |
 | automático | `fecha_registro` |
 
@@ -128,7 +128,7 @@ En la BD las categorías ya se llaman como los spots (confirmado 16/11/2026).
 | Entorno | Rama | Subir manos (drag & drop) | Buscar manos |
 |---------|------|---------------------------|--------------|
 | **DEV** (pruebas) | `dev` | https://dev.poker-library.com/drag-and_dropV4.html | https://dev.poker-library.com/BUSCADORV2.html |
-| **PRODUCCIÓN** | `main` | por confirmar | por confirmar (buscar.poker-library.com) |
+| **PRODUCCIÓN** | `main` | https://poker-library.com/drag-and_dropV4.html | https://poker-library.com/BUSCADORV2.html (también https://buscar.poker-library.com/BUSCADORV2.html) |
 
 - Endpoint del script en DEV: `https://dev.poker-library.com/api_upload.php` (`API_UPLOAD_URL` en `.env`).
 - Ahora mismo el watcher sube a **DEV**: las manos subidas aparecen en el buscador de DEV.
@@ -137,6 +137,34 @@ En la BD las categorías ya se llaman como los spots (confirmado 16/11/2026).
 - Repo local: `C:\Users\Administrador\Desktop\poker_library` (lista de URLs también en su `urls-dev.txt`).
 - **No hay entorno localhost:** el PC no tiene PHP ni MySQL y la base de datos solo existe
   en BanaHosting. Para probar cambios de la web se hace push a `dev` y se mira en DEV.
+
+## Buscador: modal de la mano
+
+Cambios del 08/12/2026 en `BUSCADORV2.html`, `auth.php` y `comentario.php` (repo poker_library,
+commits `18975f9`, `64b22f5`, `002497f`; en dev y en producción).
+
+Orden del modal:
+
+1. **Encima de la imagen:** etiqueta de estado (`⚠ Pendiente` naranja / `✓ Revisada` verde),
+   modalidad, variedad, subtipo, stake, rival, posición, fecha y `narracionMano` si la hay.
+2. **Imagen** (máx. 68 % del alto de pantalla; si no cabe todo, el modal hace scroll).
+3. **Debajo de la imagen:** solo la duda (amarillo) y la corrección (verde).
+4. Caja de texto y botón "Guardar corrección": solo con login.
+
+| Qué | Antes | Ahora |
+|-----|-------|-------|
+| Etiqueta Pendiente/Revisada (tarjeta y modal) | Salía "Pendiente" si la mano tenía duda (siempre) | Usa `estado_revision` de la BD |
+| Al guardar la corrección | La tarjeta no cambiaba | Tarjeta y modal pasan a "✓ Revisada" sin recargar |
+| Ver la corrección sin login | Oculta | Visible para todos |
+| Quién puede loguearse y corregir (`auth.php`, `comentario.php`) | Solo `user_type = 'top_reg'` | Cualquier usuario de `users_hand_review` (igual que `upload.php`) |
+| Tamaño de texto en ordenador (≥ 992 px) | 0,85 rem | 1,1 rem (en móvil sin cambios) |
+
+Nota: `auth.php` también lo usa `drag-and_dropV4.html`, así que su login acepta ya cualquier
+usuario registrado (la subida en `upload.php` ya lo hacía). Las copias de
+`poker-library-buscar/` no se tocaron: dev y producción usan los archivos de la raíz.
+
+Volver atrás: en poker_library, `git revert 002497f 64b22f5 18975f9` en `dev`, push, y
+fast-forward de `main`.
 
 ## Servidor
 

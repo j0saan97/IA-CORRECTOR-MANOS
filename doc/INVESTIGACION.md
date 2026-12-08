@@ -44,6 +44,7 @@ PokerStars.** Winamax y Yatahay se validarán en versiones posteriores (no se bl
 | 22/11/2026 | El spot se decide por la carpeta; el tag de PT4 solo genera un aviso si no coincide | La carpeta siempre existe (hace falta para guardar la captura); el tag puede olvidarse. Ver [DOCUMENTACION.md](DOCUMENTACION.md#spot-carpeta-tag-y-nota-de-pt4) |
 | 22/11/2026 | v1 solo valida PokerStars; Winamax y Yatahay quedan en el código sin bloquear | Acotar las pruebas; las otras salas llegan en versiones posteriores |
 | 08/12/2026 | **Se quita la IA** (Ollama, `ai_analyzer.py`, `hh_summary.py`, `knowledge_base/`) | Las manos las corrige el profesor en la web; la IA local daba análisis malos (ver abajo, se deja como histórico) |
+| 08/12/2026 | Cualquier usuario registrado puede loguearse y corregir; la corrección y el estado se ven sin login | Petición del usuario: que cualquier corrección hecha estando logueado la vea todo el mundo |
 | 08/12/2026 | Sin nota en PT4 la mano no se sube; se re-consulta PT4 cada 30 s | La duda no se puede editar en la web después (`comentario.php` solo toca `correccion`), así que se sube cuando la nota ya existe |
 
 ## Problemas encontrados
@@ -90,6 +91,9 @@ Estas capturas se movieron a `Hand_Review/_archivo/` el 22/11/2026.
 - `buenraise-allin.flop.png`: la mano 262215195727 no está en la BD de PT4 actual.
 - `mejor-fold.png`: falta el tag ManosTopValue en PT4 (solo tiene Review).
 
-### Login de revisor en el buscador no deja comentar (abierto)
-- Código y endpoints (`auth.php` / `comentario.php`) correctos y sin cambios.
-- **Por revisar:** que el usuario exista en `users_hand_review` con `user_type = 'top_reg'` en la BD de dev.
+### Login de revisor en el buscador no deja comentar (resuelto 08/12/2026)
+- Síntoma: se guardaba la corrección pero la mano seguía "Pendiente" y sin login no se veía.
+- Causa: el guardado sí funcionaba (en la BD la mano quedaba `revisada` con `correccion`).
+  Fallaba la vista: la etiqueta miraba si había `duda` en vez de `estado_revision`, y la
+  corrección solo se pintaba con login. Además solo los `top_reg` podían entrar.
+- Solución: ver [DOCUMENTACION.md](DOCUMENTACION.md#buscador-modal-de-la-mano).
