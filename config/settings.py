@@ -15,6 +15,7 @@ def _env(name: str, default: str = "") -> str:
 SPOTS = [
     "3BetPots", "BlindWar", "DudaSize", "ErrorGrave",
     "ManosTopValue", "OOP", "Review", "vsRECRE",
+    "4BetPots", "MultiwayPots",
 ]
 
 # --- Rutas ---
@@ -54,4 +55,6 @@ SPOT_CATEGORIAS = {
     "BlindWar": 10,
     "OOP": 11,
     "Review": 12,
+    "4BetPots": 13,
+    "MultiwayPots": 14,
 }

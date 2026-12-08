@@ -213,4 +213,12 @@ ALTER TABLE manos_review
 
 INSERT IGNORE INTO categorias (id, nombre) VALUES
     (10, 'BlindWar'), (11, 'OOP'), (12, 'Review');
+
+-- 08/12/2026 (ejecutado por el usuario en phpMyAdmin)
+INSERT IGNORE INTO categorias (id, nombre) VALUES
+    (13, '4BetPots'), (14, 'Multiway Pots');
 ```
+
+Spots nuevos (08/12/2026): carpeta `Hand_Review/4BetPots/` → categoría 13 y
+`Hand_Review/MultiwayPots/` → categoría 14 (`SPOTS` y `SPOT_CATEGORIAS` en `config/settings.py`).
+También están en el filtro "Clasificación" del buscador y en las casillas de la subida manual.
