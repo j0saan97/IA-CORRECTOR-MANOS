@@ -169,6 +169,11 @@ Se definen en `FILTROS_POR_DEFECTO` dentro de `BUSCADORV2.html`.
 con valor `6Max - SIN ANTE,ZOOM`: `get_hands.php` acepta varios subtipos separados por coma
 (`s.nombre IN (...)`). Elegir un subtipo suelto sigue funcionando igual.
 
+En la subida manual (`drag-and_dropV4.html`, https://subir-manos.poker-library.com/drag-and_dropV4.html)
+vienen puestos **No Limit Holdem / CASH GAME / 6Max - SIN ANTE** (`VALORES_POR_DEFECTO`). Aquí
+no hay opción combinada: una mano tiene un solo subtipo; si es ZOOM se cambia a mano.
+Tras subir una mano los desplegables no se resetean.
+
 ### Borrar manos (solo el dueño)
 
 - Solo el usuario **y0saan** (dueño de la web) puede borrar manos. Con ese login aparece una
