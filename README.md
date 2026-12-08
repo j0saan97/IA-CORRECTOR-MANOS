@@ -7,6 +7,11 @@ desde `LISH` es la corrección y la mano sube ya revisada. Tras subirla, la capt
 `Hand_Review/_archivo/<SPOT>/`. La corrección la hace el profesor
 en la web (cualquier usuario logueado, botón "Guardar corrección"); la corrección la ve
 todo el mundo y la mano pasa a "✓ Revisada". No hay IA.
+Las manos jugadas antes del 22/11/2026 (inicio con el coach) no se suben nunca.
+
+**Modo PT4 (Fase 6, rama `fase6-subida-pt4-imagen-generada`):** sin captura. Basta con
+etiquetar la mano en PT4 y escribir la nota; el script la lee de la base de PT4, dibuja un PNG
+con la mano a partir del historial y la sube. Desactivado por defecto (`PT4_AUTO=0`).
 
 Documentación completa en [doc/](doc/README.md): arquitectura, requisitos, fases,
 documentación técnica e investigación de problemas.
@@ -22,4 +27,6 @@ python main.py --check                     # comprueba conexiones
 python main.py --file RUTA.png --dry-run   # muestra lo que se subiría, sin subir
 python main.py --file RUTA.png             # sube (solo si la mano tiene nota)
 python main.py                             # modo vigilancia
+python main.py --pt4 --dry-run             # qué subiría desde las etiquetas de PT4 (sin subir)
+python main.py --imagen 262935585815       # dibuja una mano en imagenes_generadas/
 ```

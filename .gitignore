@@ -8,3 +8,4 @@ server/config_api.php
 logs/*
 !logs/.gitkeep
 Hand_Review/
+imagenes_generadas/

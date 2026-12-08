@@ -16,14 +16,14 @@ def env(tmp_path, monkeypatch):
     img = tmp_path / "OOP" / "123.png"
     img.write_bytes(b"x")
 
-    nota = {"texto": ""}
+    nota = {"texto": "", "fecha": datetime(2026, 12, 8)}
     calls = {"ocr": 0, "upload": 0, "fields": None}
 
     def fake_collect(path, hand_no=None):
         if not hand_no:
             calls["ocr"] += 1
             hand_no = "123"
-        hand = pt4_connector.PT4Hand(1, hand_no, "PokerStars", datetime(2026, 12, 8),
+        hand = pt4_connector.PT4Hand(1, hand_no, "PokerStars", nota["fecha"],
                                      "historial", nota["texto"], ["OOP"])
         info = hh_parser.HandInfo("PokerStars", "NoLimitHoldem", "NL25", "hero", "BTN", 6)
         return pipeline.Result(Path(path), "OOP", hand_no, "nombre", hand, info)
@@ -126,6 +126,17 @@ def test_recheck_sube_cuando_aparece_la_nota(env):
     assert calls["ocr"] == 1                 # el recheck usa el hand_no guardado, sin OCR
     assert state.is_processed(archived(img))
     assert state.waiting_for_note() == []
+
+
+def test_mano_antes_del_22_11_no_se_sube(env):
+    img, nota, calls = env
+    nota.update(texto="duda", fecha=datetime(2026, 11, 21, 22, 0))
+    with pytest.raises(pipeline.TooOld):
+        pipeline.process(img)
+    assert calls["upload"] == 0
+    assert state.status(img) == "descartada"
+    assert watcher.pending() == []               # no se vuelve a intentar al arrancar
+    assert img.exists()                          # la captura no se mueve
 
 
 def test_dry_run_no_marca_estado(env):

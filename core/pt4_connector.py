@@ -1,6 +1,6 @@
 """Busca la mano en PT4 (PostgreSQL) por hand_no: historial, nota y tags. Solo lectura."""
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import date, datetime, time, timezone
 
 import psycopg2
 
@@ -70,6 +70,27 @@ def get_hand(hand_no: str) -> PT4Hand:
         tags = [r[0] for r in cur.fetchall()]
 
     return PT4Hand(id_hand, hand_no, sala, fecha, history, nota, tags)
+
+
+def tagged_hands(tags: list[str], desde: date) -> list[tuple[str, str]]:
+    """Parejas (hand_no, etiqueta) de manos de cash con alguna de esas etiquetas, jugadas
+    desde `desde` (fecha local), de la más antigua a la más reciente."""
+    if not tags:
+        return []
+    # date_played está en UTC: la medianoche local de `desde`, pasada a UTC
+    desde_utc = datetime.combine(desde, time()).astimezone(timezone.utc).replace(tzinfo=None)
+    with connect() as conn, conn.cursor() as cur:
+        cur.execute(
+            """SELECT s.hand_no, lt.tag
+                 FROM tags t
+                 JOIN lookup_tags lt ON lt.id_tag = t.id_tag
+                 JOIN cash_hand_summary s ON s.id_hand = t.id_x
+                WHERE t.enum_type = %s AND NOT t.flg_tournament
+                  AND lt.tag = ANY(%s) AND s.date_played >= %s
+                ORDER BY s.date_played, lt.tag""",
+            (settings.PT4_HAND_ENUM_TYPE, list(tags), desde_utc),
+        )
+        return [(str(h), t) for h, t in cur.fetchall()]
 
 
 def check() -> str:

@@ -1,6 +1,9 @@
 """SQLite (state.db) con las capturas ya procesadas, para no repetir.
 
-status: 'ok' (subida), 'sin_nota' (esperando a que se escriba la nota en PT4) o 'error'.
+Tabla processed (modo carpetas), status: 'ok' (subida), 'sin_nota' (esperando a que se
+escriba la nota en PT4), 'descartada' (jugada antes de FECHA_MINIMA) o 'error'.
+Tabla pt4 (subida desde etiquetas de PT4), una fila por pareja mano/etiqueta, status:
+'ok', 'sin_nota', 'descartada', 'carpeta' (la mano ya va por el modo carpetas) o 'error'.
 """
 import sqlite3
 from datetime import datetime
@@ -19,6 +22,15 @@ def _conn() -> sqlite3.Connection:
                message TEXT,
                processed_at TEXT)"""
     )
+    conn.execute(
+        """CREATE TABLE IF NOT EXISTS pt4 (
+               hand_no TEXT,
+               tag TEXT,
+               status TEXT,
+               message TEXT,
+               processed_at TEXT,
+               PRIMARY KEY (hand_no, tag))"""
+    )
     return conn
 
 
@@ -31,7 +43,31 @@ def status(path: Path) -> str | None:
 
 
 def is_processed(path: Path) -> bool:
-    return status(path) == "ok"
+    """Ya no hay que hacer nada con la captura: subida o descartada por fecha."""
+    return status(path) in ("ok", "descartada")
+
+
+def folder_hand_nos() -> set[str]:
+    """Manos que han pasado por el modo carpetas (en cualquier estado)."""
+    with _conn() as conn:
+        rows = conn.execute("SELECT hand_no FROM processed WHERE hand_no IS NOT NULL").fetchall()
+    return {r[0] for r in rows}
+
+
+def pt4_get(hand_no: str, tag: str) -> tuple[str, str] | None:
+    """(status, message) de una pareja mano/etiqueta, o None si nunca se ha mirado."""
+    with _conn() as conn:
+        row = conn.execute("SELECT status, message FROM pt4 WHERE hand_no = ? AND tag = ?",
+                           (hand_no, tag)).fetchone()
+    return (row[0], row[1]) if row else None
+
+
+def pt4_mark(hand_no: str, tag: str, status: str, message: str = "") -> None:
+    with _conn() as conn:
+        conn.execute(
+            "INSERT OR REPLACE INTO pt4 VALUES (?, ?, ?, ?, ?)",
+            (hand_no, tag, status, message, datetime.now().isoformat(timespec="seconds")),
+        )
 
 
 def waiting_for_note() -> list[tuple[Path, str]]:

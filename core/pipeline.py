@@ -15,6 +15,17 @@ class WaitingForNote(Exception):
     """La mano está en PT4 pero aún no tiene nota: no se sube hasta que se escriba."""
 
 
+class TooOld(Exception):
+    """La mano se jugó antes de FECHA_MINIMA (inicio con el coach): no se sube nunca."""
+
+
+def too_old_message(hand: pt4_connector.PT4Hand) -> str | None:
+    if hand.fecha.date() < settings.FECHA_MINIMA:
+        return (f"Mano {hand.hand_no} jugada el {hand.fecha:%d/%m/%Y}, antes del "
+                f"{settings.FECHA_MINIMA:%d/%m/%Y}: no se sube.")
+    return None
+
+
 @dataclass
 class Result:
     path: Path
@@ -97,6 +108,62 @@ def print_result(r: Result) -> None:
 =======================================================================""")
 
 
+def _upload(r: Result) -> str:
+    """Sube la mano y devuelve el mensaje para el log."""
+    from core import library_uploader
+    up = library_uploader.upload(r)
+    estado = "Revisada" if r.correccion else "Pendiente"
+    if up.status == "success":
+        return f"Mano {r.hand_no} subida a la biblioteca (id {up.id}, {r.spot}, {estado})."
+    # Ya estaba (otra carpeta u otra etiqueta): el servidor le añade esta categoría
+    return f"Mano {r.hand_no}: ya estaba en la biblioteca (id {up.id}); añadida la categoría {r.spot}."
+
+
+def generate_image(hand: pt4_connector.PT4Hand) -> Path:
+    """Dibuja la mano desde el historial en imagenes_generadas/<hand_no>.png."""
+    from core import hand_image, hand_replay
+    rp = hand_replay.parse(hand.history)
+    return hand_image.render(rp, hand.hand_no, hand.fecha,
+                             settings.GENERATED_DIR / f"{hand.hand_no}.png")
+
+
+def process_pt4(hand_no: str, tag: str, dry_run: bool = False) -> Result:
+    """Modo PT4 (sin captura): mano con la etiqueta `tag` en PT4. Mismas reglas que con
+    captura (fecha mínima, sin nota no se sube, LISH) y la imagen se genera del historial.
+    La categoría es la etiqueta. Lanza TooOld / WaitingForNote igual que process()."""
+    hand = pt4_connector.get_hand(hand_no)
+    old = too_old_message(hand)
+    if old:
+        if not dry_run:
+            state.pt4_mark(hand_no, tag, "descartada", old)
+        raise TooOld(old)
+    info = hh_parser.parse(hand.history)
+    image = generate_image(hand)
+    r = Result(image, tag, hand_no, "etiqueta de PT4", hand, info)
+    if dry_run:
+        que = ("NO (sin nota)" if not hand.nota.strip()
+               else "SÍ, Revisada" if r.correccion else "SÍ, Pendiente")
+        print(f"{hand_no}  {tag:<13} {hand.fecha:%d/%m/%Y}  {info.nivel_stake:<5} "
+              f"{info.posicion or '-':<4} subiría: {que:<14} imagen: {image.name}")
+        return r
+
+    if not hand.nota.strip():
+        msg = f"Mano {hand_no} ({tag}) sin nota en PT4: no se sube hasta que la escribas."
+        state.pt4_mark(hand_no, tag, "sin_nota", msg)
+        raise WaitingForNote(msg)
+
+    try:
+        msg = _upload(r)
+    except Exception as e:
+        log.error("PT4 %s/%s -> subida fallida: %s", hand_no, tag, e)
+        state.pt4_mark(hand_no, tag, "error", str(e))
+        raise
+    state.pt4_mark(hand_no, tag, "ok", msg)
+    print(msg)
+    log.info("PT4 %s/%s -> %s", hand_no, tag, msg)
+    return r
+
+
 def process(path: Path, dry_run: bool = False, hand_no: str | None = None) -> Result:
     """Sube la mano solo si tiene nota en PT4. Sin nota lanza WaitingForNote y la deja
     en estado 'sin_nota' para que el watcher la vuelva a mirar."""
@@ -111,29 +178,28 @@ def process(path: Path, dry_run: bool = False, hand_no: str | None = None) -> Re
 
     log.info("%s -> mano %s (%s, %s, %s)", path.name, r.hand_no, r.info.nivel_stake,
              r.info.posicion, r.spot)
+    old = too_old_message(r.hand)
     if dry_run:
         print_result(r)
+        if old:
+            print(f"(!) {old}")
         return r
+
+    if old:
+        state.mark(path, r.hand_no, "descartada", old)
+        raise TooOld(old)
 
     if not r.hand.nota.strip():
         msg = f"Mano {r.hand_no} sin nota en PT4: no se sube hasta que la escribas."
         state.mark(path, r.hand_no, "sin_nota", msg)
         raise WaitingForNote(msg)
 
-    from core import library_uploader
     try:
-        up = library_uploader.upload(r)
+        msg = _upload(r)
     except Exception as e:
         log.error("%s -> subida fallida: %s", path, e)
         state.mark(path, r.hand_no, "error", str(e))
         raise
-
-    estado = "Revisada" if r.correccion else "Pendiente"
-    if up.status == "success":
-        msg = f"Mano {r.hand_no} subida a la biblioteca (id {up.id}, {r.spot}, {estado})."
-    else:
-        # Misma mano en otra carpeta: el servidor le añade la categoría de esta carpeta
-        msg = f"Mano {r.hand_no}: ya estaba en la biblioteca (id {up.id}); añadida la categoría {r.spot}."
 
     # La captura sale de la carpeta del spot. Si no se puede mover, se queda marcada como
     # subida en su sitio para no repetirla.

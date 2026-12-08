@@ -1,5 +1,6 @@
 """Lee .env, define rutas y la lista de SPOTS (= carpetas = categorías = tags de PT4)."""
 import os
+from datetime import date
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -34,6 +35,17 @@ PT4_DB = {
     "password": _env("PT4_DB_PASSWORD"),
 }
 PT4_HAND_ENUM_TYPE = _env("PT4_HAND_ENUM_TYPE", "H")
+
+# --- Reglas de subida ---
+# Manos jugadas antes de esta fecha no se suben nunca (inicio con el coach).
+FECHA_MINIMA = date.fromisoformat(_env("FECHA_MINIMA", "2026-11-22"))
+
+# --- Subida desde las etiquetas de PT4, sin captura (Fase 6) ---
+PT4_AUTO = _env("PT4_AUTO", "0") == "1"             # 1 = el modo vigilancia también mira PT4
+PT4_POLL_SECONDS = int(_env("PT4_POLL_SECONDS", "60"))
+# Etiquetas de PT4 que se suben (por defecto todos los spots). Ej.: PT4_ETIQUETAS=OOP,3BetPots
+PT4_ETIQUETAS = [t.strip() for t in _env("PT4_ETIQUETAS").split(",") if t.strip()] or list(SPOTS)
+GENERATED_DIR = BASE_DIR / "imagenes_generadas"     # PNG dibujados desde el historial
 
 # --- Subida ---
 API_UPLOAD_URL = _env("API_UPLOAD_URL")

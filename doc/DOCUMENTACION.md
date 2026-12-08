@@ -8,8 +8,41 @@ python main.py --file RUTA.png --dry-run   # muestra lo que se subiría, sin sub
 python main.py --file RUTA.png             # sube (solo si la mano tiene nota en PT4)
 python main.py                             # modo vigilancia: sube solo lo que guardes
 python main.py --dry-run                   # vigilancia sin subir (para probar)
+python main.py --pt4 --dry-run             # modo PT4: lista qué subiría y genera las imágenes
+python main.py --pt4                       # modo PT4: una pasada real (sube)
+python main.py --imagen HAND_NO            # dibuja una mano en imagenes_generadas/<HAND_NO>.png
 python -m pytest                           # tests
 ```
+
+### Fecha mínima (los dos modos)
+
+Las manos jugadas antes de `FECHA_MINIMA` (por defecto **22/11/2026**, inicio con el coach) no se
+suben nunca. Con captura: aviso `Mano X jugada el ..., antes del 22/11/2026: no se sube.`, la
+captura se queda donde está y queda como `descartada` en `state.db` (no se reintenta). La fecha
+es la de juego en hora local del PC.
+
+### Modo PT4: subida desde etiquetas, sin captura (Fase 6)
+
+Se activa con `PT4_AUTO=1` en `.env` (y reiniciando la tarea de Windows). Entonces, además de
+vigilar las carpetas, cada `PT4_POLL_SECONDS` (60 s):
+
+1. Consulta en PT4 las manos de cash con una etiqueta de `PT4_ETIQUETAS` (vacío = todos los
+   spots) jugadas desde `FECHA_MINIMA`. Las etiquetas sin categoría en la web se ignoran.
+2. Cada pareja mano/etiqueta se procesa una vez (tabla `pt4` de `state.db`). Mismas reglas:
+   sin nota espera (aviso una vez, se vuelve a mirar cada minuto); `LISH` = corrección.
+3. La imagen se dibuja del historial (`core/hand_replay.py` + `core/hand_image.py`) en
+   `imagenes_generadas/<hand_no>.png`: sala, stake, mesa, nº y fecha; mesa con posiciones, stacks
+   en BB y cartas del hero y del showdown (también las que se tiran en el resumen); board y bote;
+   una columna por calle con las acciones en BB (bets con % del bote, all-in) y el resultado.
+   Cartas de 4 colores: picas negro, corazones rojo, diamantes azul, tréboles verde.
+4. **La categoría es la etiqueta.** Varias etiquetas = una mano con varias categorías (la 2ª
+   subida recibe 409 y el servidor añade la categoría).
+5. **Las manos que pasan por el modo carpetas no se tocan** (manda la carpeta): quedan como
+   `carpeta` en la tabla `pt4`.
+
+Antes de activarlo, `python main.py --pt4 --dry-run` muestra una línea por pareja
+(`subiría: SÍ, Pendiente / SÍ, Revisada / NO (sin nota)`) y deja las imágenes en
+`imagenes_generadas/` para revisarlas. No sube ni guarda estado.
 
 ### Modo vigilancia (watcher)
 
@@ -94,6 +127,10 @@ Copiar [../.env.example](../.env.example) como `.env`. Nunca subir `.env` a GitH
 | `API_TOKEN` | Token, igual que en `config_api.php` del servidor |
 | `HERO_ALIAS` | Nick con el que apareces en la web (`users_hand_review`) |
 | `DEFAULT_TIPO_RIVAL` | `Desconocido (Default)`, `Fish`, `Reg Agresivo`, `Nit`, `Whale / Ballena`, `Loco-Maniatico`, `Pagón` |
+| `FECHA_MINIMA` | `AAAA-MM-DD`; manos jugadas antes no se suben (por defecto `2026-11-22`) |
+| `PT4_AUTO` | `1` = el modo vigilancia también sube desde etiquetas de PT4 (por defecto `0`) |
+| `PT4_POLL_SECONDS` | Cada cuánto se consulta PT4 en modo PT4 (por defecto `60`) |
+| `PT4_ETIQUETAS` | Etiquetas que se suben en modo PT4, separadas por comas (vacío = todos los spots) |
 
 ## Mapeo de datos (PT4 / local → MySQL `manos_review`)
 

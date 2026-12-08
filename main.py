@@ -82,17 +82,40 @@ def main() -> int:
     parser.add_argument("--check", action="store_true", help="Comprueba PT4, API, Tesseract y carpetas")
     parser.add_argument("--file", help="Procesa una sola captura")
     parser.add_argument("--dry-run", action="store_true", help="No sube nada a la web")
+    parser.add_argument("--pt4", action="store_true",
+                        help="Una pasada por las etiquetas de PT4 (con --dry-run: ver qué subiría)")
+    parser.add_argument("--imagen", metavar="HAND_NO",
+                        help="Genera la imagen de una mano en imagenes_generadas/ sin subirla")
     args = parser.parse_args()
     setup_logging()
 
     if args.check:
         return 0 if run_checks() else 1
 
+    if args.imagen:
+        from core import pipeline, pt4_connector
+        try:
+            print(pipeline.generate_image(pt4_connector.get_hand(args.imagen)))
+        except Exception as e:
+            print(f"[ERROR] {e}")
+            return 1
+        return 0
+
+    if args.pt4:
+        from core import pt4_watcher
+        hechas = pt4_watcher.poll(dry_run=args.dry_run)
+        resumen: dict[str, int] = {}
+        for _, _, res in hechas:
+            resumen[res] = resumen.get(res, 0) + 1
+        print(f"\nParejas mano/etiqueta procesadas: {len(hechas)} "
+              f"{resumen or ''}".rstrip())
+        return 0
+
     if args.file:
         from core import pipeline
         try:
             pipeline.process(Path(args.file), dry_run=args.dry_run)
-        except pipeline.WaitingForNote as e:
+        except (pipeline.WaitingForNote, pipeline.TooOld) as e:
             print(f"[!!] {e}")
             return 0
         except Exception as e:

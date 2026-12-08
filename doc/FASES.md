@@ -8,7 +8,7 @@
 | 3 — Subida real de una mano | Completada |
 | 4 — ~~Apuntes + IA~~ → Solo manos con nota | Completada (08/12/2026: IA eliminada) |
 | 5 — Automático | **En curso**: watcher y arranque con Windows hechos; falta pasar a producción |
-| 6 — Subida desde PT4 sin capturas (objetivo final) | **Pendiente** |
+| 6 — Subida desde PT4 sin capturas (objetivo final) | **En curso** en la rama `fase6-subida-pt4-imagen-generada`: código y tests hechos, falta activarlo |
 
 ## Pendientes fuera de fase
 
@@ -146,11 +146,23 @@ Cómo se implementaría:
 6. Convivencia: el modo carpetas sigue activo; si la misma mano llega por los dos lados, el 409
    evita duplicarla.
 
+Decisiones (08/12/2026): **imagen A** (generada); en lugar de la foto inicial, **premisa de fecha:
+no se sube ninguna mano jugada antes del 22/11/2026** (inicio con el coach), en los dos modos.
+La web no cambia.
+
 Tareas:
 
-- [ ] Decidir imagen (A / B) y si la etiqueta `Review` (248 manos) entra en la subida automática.
+- [x] Rama `fase6-subida-pt4-imagen-generada`.
+- [x] `FECHA_MINIMA` (22/11/2026) en los dos modos: estado `descartada`, no se reintenta.
+- [x] `pt4_connector.tagged_hands()` + tabla `pt4(hand_no, tag, status)` en `state.db`.
+- [x] Generador de imagen: `core/hand_replay.py` (historial → calles en BB) y
+  `core/hand_image.py` (PNG con Pillow). Probado con las 48 manos reales con nota: ninguna falla.
+- [x] `core/pt4_watcher.py` (hilo dentro del modo vigilancia si `PT4_AUTO=1`), `--pt4`,
+  `--pt4 --dry-run` e `--imagen HAND_NO`. Tests en `tests/test_fase6.py` (38 en verde en total).
+- [x] Dry-run real (08/12/2026): 112 parejas mano/etiqueta desde el 22/11; unas 48 manos con nota
+  se subirían al activarlo (la mayoría con `Review` + otra etiqueta).
+- [ ] Decidir si `Review` entra (`PT4_ETIQUETAS`): si no, poner las demás etiquetas en `.env`.
 - [ ] Crear en PT4 las etiquetas `4BetPots` y `MultiwayPots`.
-- [ ] `tagged_hands()` + tabla `pt4_seen` + foto inicial, con tests.
-- [ ] Generador de imagen (si A) o cambios en la web (si B).
-- [ ] `pt4_watcher` enganchado al arranque, `--dry-run` para ver qué subiría sin subir.
-- [ ] Probar con una mano nueva etiquetada en PT4 y pasar a producción.
+- [ ] Revisar unas cuantas imágenes en `imagenes_generadas/` y dar el visto bueno.
+- [ ] Activar: `PT4_AUTO=1` en `.env`, reiniciar la tarea de Windows, comprobar en la web.
+- [ ] Merge de la rama a `dev` y `main`.

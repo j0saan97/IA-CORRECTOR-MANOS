@@ -95,7 +95,7 @@ def _handle(path: Path, dry_run: bool) -> None:
     _say(f"Procesando {path.parent.name}/{path.name} ...")
     try:
         pipeline.process(path, dry_run=dry_run)
-    except pipeline.WaitingForNote as e:
+    except (pipeline.WaitingForNote, pipeline.TooOld) as e:
         _say(f"{path.parent.name}/{path.name}: {e}")
     except Exception as e:
         _say(f"[ERROR] {path.parent.name}/{path.name}: {e}", logging.ERROR)
@@ -111,6 +111,8 @@ def recheck_notes() -> None:
             pipeline.process(path, hand_no=hand_no)
         except pipeline.WaitingForNote:
             pass
+        except pipeline.TooOld as e:
+            _say(f"{path.parent.name}/{path.name}: {e}")
         except Exception as e:
             _say(f"[ERROR] {path.parent.name}/{path.name}: {e}", logging.ERROR)
 
@@ -145,6 +147,9 @@ def run(dry_run: bool = False) -> int:
     observer.schedule(_Handler(enqueue), str(root), recursive=True)
     observer.start()
     next_recheck = time.monotonic() + NOTE_RECHECK_SECONDS
+    if settings.PT4_AUTO and not dry_run:
+        from core import pt4_watcher
+        pt4_watcher.start_thread()
     try:
         while True:
             if not dry_run and time.monotonic() >= next_recheck:

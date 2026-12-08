@@ -16,18 +16,19 @@
 | RF-10 | ~~Mostrar `analisis_ia` en el modal del buscador~~ | Descartado: el análisis lo pega el usuario a mano |
 | RF-11 | Modo `--dry-run` que procesa sin subir y `--check` que valida conexiones | Hecho |
 | RF-12 | Registrar cada mano procesada y los errores en `logs/pipeline.log` | Hecho |
+| RF-20 | Premisa: las manos jugadas antes del 22/11/2026 (inicio con el coach) no se suben nunca, en ningún modo (`FECHA_MINIMA`) | Hecho (rama Fase 6) |
 
 ### Objetivo final: subida automática desde PT4, sin capturas (Fase 6)
 
 | ID | Requisito | Estado |
 |----|-----------|--------|
-| RF-13 | Leer de la base de PT4, cada minuto, las manos con una etiqueta de spot (`tags` + `lookup_tags`, mismo nombre que la categoría) y subirlas sin que el usuario guarde nada en local | Pendiente |
-| RF-14 | La categoría la dan las etiquetas de PT4: una mano con varias etiquetas = una mano en la web con varias categorías | Pendiente |
-| RF-15 | Mismas reglas que ahora: sin nota no se sube (se espera); `LISH` separa duda y corrección | Pendiente |
-| RF-16 | No subir el histórico: PT4 no guarda cuándo se puso una etiqueta, así que al activar el modo se toma una "foto" de las manos ya etiquetadas y solo se suben las etiquetadas después (o desde una fecha configurable) | Pendiente |
-| RF-17 | Imagen de la mano sin captura: el script genera un PNG a partir del historial (mesa, posiciones, stacks, cartas con color de palo y acciones por calle). Si hay captura en `Hand_Review/<SPOT>/`, se usa la captura | Pendiente (decidir opción, ver FASES) |
-| RF-18 | Etiqueta de PT4 sin categoría en la web → aviso en el log y no se sube con esa categoría | Pendiente |
-| RF-19 | El modo carpetas sigue funcionando a la vez durante la transición, sin duplicar manos (409) | Pendiente |
+| RF-13 | Leer de la base de PT4, cada minuto, las manos con una etiqueta de spot (`tags` + `lookup_tags`, mismo nombre que la categoría) y subirlas sin que el usuario guarde nada en local | Hecho en rama (`core/pt4_watcher.py`, `PT4_AUTO=1`) |
+| RF-14 | La categoría la dan las etiquetas de PT4: una mano con varias etiquetas = una mano en la web con varias categorías | Hecho en rama |
+| RF-15 | Mismas reglas que ahora: sin nota no se sube (se espera); `LISH` separa duda y corrección | Hecho en rama |
+| RF-16 | No subir el histórico: se suben solo las manos jugadas desde `FECHA_MINIMA` (22/11/2026, ver RF-20). Sustituye a la "foto inicial" | Hecho en rama |
+| RF-17 | Imagen de la mano sin captura: el script genera un PNG a partir del historial (mesa, posiciones, stacks, cartas con color de palo y acciones por calle) — opción A | Hecho en rama (`core/hand_image.py`) |
+| RF-18 | Etiqueta de PT4 sin categoría en la web → aviso en el log y no se sube con esa categoría | Hecho en rama |
+| RF-19 | El modo carpetas sigue funcionando a la vez: las manos que pasan por carpetas no se suben desde PT4 (manda la carpeta) y el 409 evita duplicados | Hecho en rama |
 
 ## Requisitos no funcionales
 
