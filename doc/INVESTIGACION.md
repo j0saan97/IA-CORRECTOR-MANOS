@@ -48,7 +48,13 @@ PokerStars.** Winamax y Yatahay se validarán en versiones posteriores (no se bl
 | 08/12/2026 | La nota de PT4 lleva duda y corrección: desde `LISH` (cualquier caso, palabra suelta) es la corrección | El profesor corrige y el usuario lo apunta en PT4; así la mano sube ya revisada. `\b` evita cortar palabras como "publish" |
 | 08/12/2026 | Tras subir, la captura se mueve a `_archivo/<SPOT>/` (no se borra) | Que desaparezca de la carpeta del spot sin perder la imagen si algo falla |
 | 08/12/2026 | Misma mano en dos carpetas: una sola mano en la web con las dos categorías | Manda la carpeta; `hand_id` es UNIQUE, así que la 2ª captura añade su categoría en vez de duplicar |
-| 08/12/2026 | Las manos ya subidas no se re-sincronizan con PT4 | Decisión del usuario: las corrige a mano en la web |
+| 08/12/2026 | ~~Las manos ya subidas no se re-sincronizan con PT4~~ → sustituida (ver abajo): el `LISH` posterior sí se envía; la duda no | Decisión del usuario: primero las corregía a mano en la web |
+| 08/12/2026 | Premisa: no se sube ninguna mano jugada antes del 22/11/2026 (`FECHA_MINIMA`), en ningún modo | Fecha de inicio con el coach. Sustituye a la "foto inicial" de etiquetas (PT4 no guarda cuándo se etiqueta) |
+| 08/12/2026 | Fase 6 con imagen **A**: PNG dibujado por el script desde el historial; la web no cambia | Sin captura no hay foto; la B (sin imagen) obligaba a cambiar la web y la C (capturar el replayer) es frágil |
+| 08/12/2026 | La etiqueta `Review` entra en la subida automática | Son manos genéricas para revisar, sin spot concreto |
+| 08/12/2026 | El nº de mano va dentro del PNG y se comprueba antes de subir | Que sea imposible subir una mano con la imagen de otra |
+| 08/12/2026 | El script sube a **producción** (`poker-library.com/api_upload.php`) | `config_api.php` y token comprobados; dev y prod comparten BD e imágenes |
+| 08/12/2026 | `LISH` añadido o cambiado en PT4 en una mano ya subida → solo la corrección (`api_correccion.php`); **manda PT4** (sustituye la de la web) | Decisión del usuario. Se envía solo cuando cambia en PT4, así una corrección hecha después en la web no se pisa cada minuto. Las 4 manos que ya tenían corrección se apuntaron como enviadas para no pisar nada |
 | 08/12/2026 | Solo `y0saan` puede borrar manos; se valida en el servidor (`borrar_mano.php`), no solo ocultando el botón | Es el dueño de la web; ocultar el botón no basta porque el endpoint se puede llamar a mano |
 | 08/12/2026 | Sin nota en PT4 la mano no se sube; se re-consulta PT4 cada 30 s | La duda no se puede editar en la web después (`comentario.php` solo toca `correccion`), así que se sube cuando la nota ya existe |
 
@@ -95,6 +101,21 @@ Estas capturas se movieron a `Hand_Review/_archivo/` el 22/11/2026.
 - `PokerTracker4_1ueqqVFO2g.png`: sin nº de mano legible → renombrar con el nº.
 - `buenraise-allin.flop.png`: la mano 262215195727 no está en la BD de PT4 actual.
 - `mejor-fold.png`: falta el tag ManosTopValue en PT4 (solo tiene Review).
+
+### `[Errno 22] Invalid argument` al guardar la imagen generada (08/12/2026)
+
+En la primera pasada del modo PT4, 4 manos fallaron al escribir `imagenes_generadas/<hand_no>.png`.
+Causa probable: el archivo estaba abierto en otro programa (visor o vista previa del editor) justo
+en ese momento. Se resolvió solo: al minuto siguiente se reintentó y las 4 se subieron (ids 89-92).
+Posible mejora (no hecha): guardar en un temporal y renombrar, con reintento inmediato.
+
+### Tests que detectaron fallos reales (08/12/2026)
+
+- `test_replay_cuadra.py`: la mano de ejemplo de los tests no cuadraba (bote y all-in); corregida.
+- `test_imagen.py`: en mesas de 9, el stack del hero quedaba bajo sus cartas y "UTG+1Fold" salía
+  pegado; corregido el diseño del asiento y la columna de acciones (y regla de 6 px entre textos).
+- Regex de cantidades: `raises €0.15 to €0.25` salía "Raise a 1.5 BB" (el espacio antes de "to"
+  se lo comía la cantidad); corregido y cubierto por los tests.
 
 ### Login de revisor en el buscador no deja comentar (resuelto 08/12/2026)
 - Síntoma: se guardaba la corrección pero la mano seguía "Pendiente" y sin login no se veía.

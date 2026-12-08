@@ -1,6 +1,17 @@
 # Arquitectura — PT4 → poker-library.com
 
-v2 — 08/12/2026 (sin IA: corrige el profesor en la web)
+v3 — 08/12/2026 (sin IA; subida también desde etiquetas de PT4 sin captura; correcciones LISH
+posteriores; sube a producción poker-library.com)
+
+Dos formas de subir una mano (las dos activas):
+
+- **Carpetas** (flujo de la sección 3): captura en `Hand_Review/<SPOT>/`; manda la carpeta.
+- **Etiquetas de PT4** (sección 3b, Fase 6): etiqueta de spot + nota en PT4, sin captura; la
+  imagen la dibuja el script desde el historial; la categoría es la etiqueta.
+
+Reglas comunes: sin nota no se sube; `LISH` separa duda y corrección; las manos jugadas antes
+del 22/11/2026 no se suben nunca; un `LISH` añadido o cambiado después de subir se envía solo
+(sección 3c).
 
 ![Mapa mental de la arquitectura](img/mapa-mental.jpg)
 
@@ -45,7 +56,7 @@ Yatahay, que se validarán en versiones posteriores.
 |-------|------------|
 | Backend | PHP 8 + mysqli (`getDB()` de `db_connect.php`) |
 | Base de datos | MySQL (`nofxdyfx_texas_holdem_cash_table`) |
-| Endpoint | `api_upload.php` (protegido con token `X-Api-Token`) |
+| Endpoints del script | `api_upload.php` (subir mano) y `api_correccion.php` (solo la corrección), los dos con token `X-Api-Token` |
 | Frontend existente | `drag-and_dropV4.html` (subida manual), `BUSCADORV2.html` |
 | Deploy | GitHub Actions por FTP (`main` → web real, `dev` → pruebas) |
 
@@ -61,7 +72,9 @@ IA-CORRECTOR-MANOS/
 ├── .gitignore                Excluye .env, state.db, logs, config_api.php
 ├── requirements.txt          Dependencias Python (pip install -r)
 ├── README.md                 Instalación y uso rápido
-├── main.py                   Entrada: watcher / --check / --file / --dry-run
+├── main.py                   Entrada: watcher / --check / --file / --dry-run / --pt4 /
+│                             --imagen / --correcciones
+├── imagenes_generadas/       PNG dibujados desde el historial (fuera de git)
 │
 ├── doc/                      Esta documentación
 │
@@ -76,13 +89,19 @@ IA-CORRECTOR-MANOS/
 │   ├── pt4_connector.py      Busca la mano en PT4 por hand_no: historial, nota, tags
 │   ├── note_parser.py        Convierte la nota XML (richtext) de PT4 a texto
 │   ├── hh_parser.py          Del historial: modalidad, stake (NL25), posición hero
-│   ├── library_uploader.py   POST a api_upload.php (409 = ya subida)
-│   ├── state.py              SQLite: ok / sin_nota / error por captura
-│   └── pipeline.py           Orquesta los pasos para UNA captura (sin nota → no sube)
+│   ├── library_uploader.py   POST a api_upload.php (409 = ya subida) y a api_correccion.php
+│   ├── state.py              SQLite: tablas processed (carpetas), pt4 (etiquetas) y
+│   │                         correcciones (última corrección enviada por mano)
+│   ├── pipeline.py           Orquesta UNA mano: process (captura) y process_pt4 (etiqueta);
+│   │                         fecha mínima, sin nota → no sube
+│   ├── hand_replay.py        Historial → calles, acciones, stacks y bote en BB
+│   ├── hand_image.py         Dibuja el PNG de la mano (nº de mano dentro del archivo)
+│   ├── pt4_watcher.py        Hilo cada 60 s: etiquetas de PT4 (si PT4_AUTO) y correcciones
+│   └── correcciones.py       LISH nuevo/cambiado en manos ya subidas → solo la corrección
 │
 ├── server/
 │   └── config_api.example.php  Plantilla del token (config_api.php va solo al servidor)
-│   (api_upload.php vive en el repo poker_library, junto a upload.php)
+│   (api_upload.php y api_correccion.php viven en el repo poker_library, junto a upload.php)
 │
 ├── scripts/
 │   └── arranque_windows.ps1  Instala/quita la tarea de Windows que arranca el watcher
@@ -90,7 +109,11 @@ IA-CORRECTOR-MANOS/
 ├── tests/
 │   ├── test_parsers.py       Tests de OCR-regex, notas XML e historial
 │   ├── test_pipeline.py      Tests de la regla "sin nota no se sube" y del re-chequeo
-│   └── test_watcher.py       Tests del watcher (qué es captura, estabilidad, pendientes)
+│   ├── test_watcher.py       Tests del watcher (qué es captura, estabilidad, pendientes)
+│   ├── test_fase6.py         Subida desde etiquetas, fecha mínima, historial → calles
+│   ├── test_replay_cuadra.py Los números cuadran con el resumen del historial (manos reales)
+│   ├── test_imagen.py        Imagen: nº de mano, contenido = datos, nada se sale ni se pisa
+│   └── test_correcciones.py  Correcciones LISH posteriores
 │
 └── logs/
     └── pipeline.log          Registro de cada mano procesada / errores
@@ -130,9 +153,35 @@ IA-CORRECTOR-MANOS/
 La duda no se puede editar desde la web una vez subida (`comentario.php` solo toca
 `correccion`); por eso se espera a que la nota exista antes de subir.
 
+Antes del paso 8, si la mano se jugó antes de `FECHA_MINIMA` (22/11/2026) no se sube: queda
+`descartada` y la captura se queda en su carpeta.
+
+## 3b. Flujo desde etiquetas de PT4 (sin captura)
+
+Hilo `pt4_watcher` dentro del modo vigilancia, cada `PT4_POLL_SECONDS` (60 s), con `PT4_AUTO=1`:
+
+1. `pt4_connector.tagged_hands()` lista las parejas mano/etiqueta (etiquetas de spot con
+   categoría en la web) jugadas desde `FECHA_MINIMA`.
+2. Se saltan las ya hechas (tabla `pt4`) y las manos que pasan por el modo carpetas (manda la carpeta).
+3. `pipeline.process_pt4`: datos de PT4, fecha mínima, sin nota → espera (se re-mira cada minuto).
+4. `hand_replay.parse` + `hand_image.render` → `imagenes_generadas/<hand_no>.png` con el nº de
+   mano dentro del PNG. `hand_image.check_matches` comprueba ese nº justo antes de subir.
+5. `api_upload.php` igual que en la sección 3 (categoría = etiqueta; varias etiquetas → 409 y
+   se añade la categoría).
+
+## 3c. Corrección añadida después de subir
+
+En el mismo hilo, siempre: `correcciones.sync()` lee de una vez (`pt4_connector.notes_for`) la nota
+de todas las manos subidas. Si el `LISH` es nuevo o distinto del último enviado (tabla
+`correcciones`), POST a `api_correccion.php`, que sustituye la corrección (manda PT4) y marca la
+mano `revisada`. No se toca imagen, duda ni categorías. Borrar el `LISH` en PT4 no cambia la web.
+
 ## 4. Seguridad
 
-- `api_upload.php` solo acepta peticiones con `X-Api-Token` correcto (`hash_equals`).
+- `api_upload.php` y `api_correccion.php` solo aceptan peticiones con `X-Api-Token` correcto
+  (`hash_equals`); sin token responden 401.
+- La base de PT4 se abre siempre en solo lectura.
+- La imagen generada lleva su nº de mano dentro; no se sube si no coincide con el `hand_id`.
 - El token vive en `.env` (local) y `config_api.php` (servidor). Ninguno va a GitHub.
 - Validación de imagen (extensión + `getimagesize` + máx. 15 MB) y consultas
   preparadas (mysqli, igual que el resto de la web).

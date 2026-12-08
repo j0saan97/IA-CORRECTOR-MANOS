@@ -11,7 +11,9 @@ Las manos jugadas antes del 22/11/2026 (inicio con el coach) no se suben nunca.
 
 **Modo PT4 (Fase 6, activo desde el 08/12/2026):** sin captura. Basta con etiquetar la mano en
 PT4 con un spot y escribir la nota; el script la lee de la base de PT4, dibuja un PNG con la mano
-a partir del historial y la sube. Se activa con `PT4_AUTO=1` en `.env`. Qué se sube y qué no:
+a partir del historial y la sube. Se activa con `PT4_AUTO=1` en `.env`.
+Si después añades o cambias el `LISH` de una mano ya subida, el script envía solo la corrección
+(manda PT4). Se sube a producción (poker-library.com). Qué se sube y qué no:
 [DOCUMENTACION.md](doc/DOCUMENTACION.md#qué-se-sube-y-qué-no-modo-pt4).
 
 Documentación completa en [doc/](doc/README.md): arquitectura, requisitos, fases,
@@ -30,4 +32,5 @@ python main.py --file RUTA.png             # sube (solo si la mano tiene nota)
 python main.py                             # modo vigilancia
 python main.py --pt4 --dry-run             # qué subiría desde las etiquetas de PT4 (sin subir)
 python main.py --imagen 262935585815       # dibuja una mano en imagenes_generadas/
+python main.py --correcciones --dry-run    # correcciones LISH nuevas de manos ya subidas
 ```
