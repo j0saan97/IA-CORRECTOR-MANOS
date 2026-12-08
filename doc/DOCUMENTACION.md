@@ -49,6 +49,32 @@ Antes de activarlo, `python main.py --pt4 --dry-run` muestra una línea por pare
 (`subiría: SÍ, Pendiente / SÍ, Revisada / NO (sin nota)`) y deja las imágenes en
 `imagenes_generadas/` para revisarlas. No sube ni guarda estado.
 
+**Activado el 08/12/2026** (`PT4_AUTO=1`, código en `main`). Primera pasada: 47 manos subidas
+(59 parejas mano/etiqueta) y 53 parejas esperando nota. Comprobado en la web por el usuario.
+
+#### Qué se sube y qué no (modo PT4)
+
+Una mano se sube sola cuando cumple las tres condiciones: tiene una **etiqueta de spot** en PT4
+(3BetPots, 4BetPots, BlindWar, DudaSize, ErrorGrave, ManosTopValue, MultiwayPots, OOP, Review,
+vsRECRE), tiene **nota** y se **jugó el 22/11/2026 o después**. La fecha que cuenta es la de juego,
+no la de la nota.
+
+| Caso | Qué pasa |
+|------|----------|
+| Nota y etiqueta de spot, jugada desde el 22/11 | Se sube, y la etiqueta es la categoría |
+| Nota pero sin etiqueta | No se sube: el script solo busca manos etiquetadas |
+| Etiqueta pero sin nota | Espera; se sube en cuanto escribas la nota |
+| Solo una etiqueta que no es de spot (Fish, Tilt, Shark…) | No se sube: esas etiquetas se ignoran |
+| Varias etiquetas de spot | Se sube una sola vez, con todas esas categorías |
+| Jugada antes del 22/11 | No se sube nunca, tenga lo que tenga |
+| Ya la subiste guardándola en una carpeta | El modo PT4 no la toca, porque manda la carpeta |
+| Ya está subida y cambias la nota | La web no se actualiza; ese cambio se hace a mano en la web |
+
+- Lo que activa la subida automática es `PT4_AUTO=1` en el `.env` del PC, no el código de `main`.
+- PT4 solo guarda la nota al cerrar la ventana de notas; hasta entonces el script no la ve.
+  Escribe la duda entera antes de cerrarla: la mano se sube con la primera nota que encuentra.
+- `Review` = manos genéricas para revisar, sin spot concreto.
+
 ### Modo vigilancia (watcher)
 
 - **Solo funciona mientras `python main.py` está abierto.** Si lo cierras, las capturas

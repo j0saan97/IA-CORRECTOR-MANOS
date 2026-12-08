@@ -9,9 +9,10 @@ en la web (cualquier usuario logueado, botón "Guardar corrección"); la correcc
 todo el mundo y la mano pasa a "✓ Revisada". No hay IA.
 Las manos jugadas antes del 22/11/2026 (inicio con el coach) no se suben nunca.
 
-**Modo PT4 (Fase 6, rama `fase6-subida-pt4-imagen-generada`):** sin captura. Basta con
-etiquetar la mano en PT4 y escribir la nota; el script la lee de la base de PT4, dibuja un PNG
-con la mano a partir del historial y la sube. Desactivado por defecto (`PT4_AUTO=0`).
+**Modo PT4 (Fase 6, activo desde el 08/12/2026):** sin captura. Basta con etiquetar la mano en
+PT4 con un spot y escribir la nota; el script la lee de la base de PT4, dibuja un PNG con la mano
+a partir del historial y la sube. Se activa con `PT4_AUTO=1` en `.env`. Qué se sube y qué no:
+[DOCUMENTACION.md](doc/DOCUMENTACION.md#qué-se-sube-y-qué-no-modo-pt4).
 
 Documentación completa en [doc/](doc/README.md): arquitectura, requisitos, fases,
 documentación técnica e investigación de problemas.

@@ -8,7 +8,7 @@
 | 3 — Subida real de una mano | Completada |
 | 4 — ~~Apuntes + IA~~ → Solo manos con nota | Completada (08/12/2026: IA eliminada) |
 | 5 — Automático | Completada (08/12/2026: sube a producción) |
-| 6 — Subida desde PT4 sin capturas (objetivo final) | **En curso** en la rama `fase6-subida-pt4-imagen-generada`: código y tests hechos, falta activarlo |
+| 6 — Subida desde PT4 sin capturas (objetivo final) | Completada (08/12/2026: activada y en `main`) |
 
 ## Pendientes fuera de fase
 
@@ -182,5 +182,6 @@ Tareas:
 - [x] Etiquetas `4BetPots` (id 22) y `MultiwayPots` (id 23) creadas en PT4, nombre exacto.
 - [x] Imágenes revisadas y aprobadas por el usuario (diseño nuevo, 85 regeneradas).
 - [x] Merge de la rama a `dev` (08/12/2026).
-- [ ] Activar (cuando el usuario lo diga): `PT4_AUTO=1` en `.env`, reiniciar la tarea, comprobar en la web.
-- [ ] Merge a `main`.
+- [x] Merge a `main` (08/12/2026).
+- [x] Activado (08/12/2026): `PT4_AUTO=1` en `.env`, tarea reiniciada. Primera pasada: 47 manos
+  subidas (59 parejas mano/etiqueta), 53 parejas esperando nota. Comprobado en la web por el usuario.
