@@ -11,7 +11,7 @@ from core import hand_image, hand_replay, library_uploader, pipeline, pt4_connec
 HH = """PokerStars Zoom Hand #262935585815:  Hold'em No Limit (€0.05/€0.10) - 2026/12/07 21:15:41 CET [2026/12/07 15:15:41 ET]
 Table 'Caph' 6-max Seat #1 is the button
 Seat 1: villano (€10 in chips)
-Seat 2: Vitola13 (€3.52 in chips)
+Seat 2: Vitola13 (€1.25 in chips)
 Seat 3: y0saN (€10.15 in chips)
 Seat 4: p4 (€13.17 in chips)
 Seat 5: p5 (€11.79 in chips)
@@ -39,9 +39,9 @@ Vitola13: calls €0.77 and is all-in
 *** SHOW DOWN ***
 Vitola13: shows [6d Jd] (a flush, King high)
 y0saN: shows [2d Ad] (a flush, Ace high)
-y0saN collected €3.40 from pot
+y0saN collected €2.90 from pot
 *** SUMMARY ***
-Total pot €3.48 | Rake €0.08
+Total pot €2.98 | Rake €0.08
 Board [Qd Kh Ac 5d Kd]
 Seat 1: villano (button) folded on the Flop
 """
@@ -83,7 +83,7 @@ def test_replay_stars():
     assert flop.actions[6].allin                        # SB: "and is all-in"
     assert rp.board == ["Qd", "Kh", "Ac", "5d", "Kd"]
     (pos, hero, won), = rp.winners
-    assert (pos, hero) == ("BB", True) and won == pytest.approx(34)
+    assert (pos, hero) == ("BB", True) and won == pytest.approx(29)
     assert [p.pos for p in rp.players if p.folded] == ["BTN", "UTG", "HJ", "CO"]
 
 

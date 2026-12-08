@@ -40,6 +40,7 @@ class Player:
     hero: bool = False
     cards: list[str] = field(default_factory=list)
     folded: bool = False
+    invested_bb: float = 0.0        # total puesto en el bote (ciegas incluidas, sin lo devuelto)
 
 
 @dataclass
@@ -133,7 +134,9 @@ def parse(history: str) -> Replay:
 
     def add(name: str, total: float) -> bool:
         """Deja lo puesto en la calle en `total`; True si el jugador queda all-in."""
-        remaining[name] -= total - put.get(name, 0.0)
+        delta = total - put.get(name, 0.0)
+        remaining[name] -= delta
+        players[name].invested_bb += delta / bb
         put[name] = total
         return remaining[name] <= 1e-9
 
@@ -163,6 +166,9 @@ def parse(history: str) -> Replay:
         elif u := _UNCALLED.match(l):
             n = u.group(2).strip()
             put[n] = put.get(n, 0.0) - _num(u.group(1))
+            if n in players:
+                players[n].invested_bb -= _num(u.group(1)) / bb
+                remaining[n] += _num(u.group(1))
         elif sh := _SHOWS.match(l):
             ps, ph = who(sh.group(1))
             shows.append(Showdown(ps, ph, sh.group(2).split(), sh.group(3) or ""))
