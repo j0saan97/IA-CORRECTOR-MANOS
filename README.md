@@ -2,7 +2,9 @@
 
 Guarda una captura de PT4 en `Hand_Review/<SPOT>/`, escribe tu duda en la **nota de mano**
 de PT4 y la mano aparece en buscar.poker-library.com con imagen, duda y categoría.
-Sin nota no se sube: el script espera a que la escribas. La corrección la hace el profesor
+Sin nota no se sube: el script espera a que la escribas. Si la nota tiene `LISH`, lo que va
+desde `LISH` es la corrección y la mano sube ya revisada. Tras subirla, la captura se mueve a
+`Hand_Review/_archivo/<SPOT>/`. La corrección la hace el profesor
 en la web (cualquier usuario logueado, botón "Guardar corrección"); la corrección la ve
 todo el mundo y la mano pasa a "✓ Revisada". No hay IA.
 

@@ -31,7 +31,11 @@ def build_fields(r) -> dict:
         "posicion": r.info.posicion or "all",
         # narracionMano no se envía: es la descripción que el usuario escribe a mano
         # en drag-and_dropV4.html ("Describe la mano..."). Desde aquí queda NULL.
-        "duda": r.hand.nota,
+        # Nota de PT4: antes de LISH = duda; desde LISH (incluido) = corrección del profesor.
+        # Con corrección la mano entra como 'revisada'. Si la mano ya existía (otra carpeta),
+        # el servidor solo rellena la corrección si estaba vacía.
+        "duda": r.duda,
+        "correccion": r.correccion,
         "categorias": json.dumps([settings.SPOT_CATEGORIAS[r.spot]]),
         "jugador_alias": settings.HERO_ALIAS,
         # analisis_ia no se envía: se guarda en local (<SPOT>/<hand_id>.txt) y el usuario

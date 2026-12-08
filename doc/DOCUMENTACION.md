@@ -25,6 +25,15 @@ python -m pytest                           # tests
   hasta que la escribas` y la captura queda como `sin_nota` en `state.db`. Cada 30 s se
   vuelve a consultar PT4 (usando el nº de mano ya guardado, sin repetir el OCR); en cuanto
   la nota existe (y has cerrado la ventana de notas), se sube sola.
+- **Nota con LISH:** lo que hay antes del primer `LISH` (mayúsculas o minúsculas, palabra suelta)
+  es la duda; desde `LISH` (incluido) es la corrección del profesor. Con corrección la mano entra
+  ya como "✓ Revisada". Sin `LISH`, toda la nota es la duda y entra como "Pendiente".
+- **Después de subir, la captura se mueve** a `Hand_Review/_archivo/<SPOT>/` (si ya hay un archivo
+  con ese nombre se añade `_1`, `_2`...). El watcher no mira `_archivo`.
+- **Misma mano en varias carpetas** (dos spots a la vez): se procesa cada captura. Manda la
+  carpeta; los tags de PT4 no cuentan. La primera crea la mano; las siguientes no la duplican:
+  el servidor le añade la categoría de su carpeta (y la corrección si aún no tenía).
+- Las manos ya subidas no se actualizan desde PT4: si cambias la nota después, corrige en la web.
 - Una mano ya subida no se repite: `state.db` por archivo y 409 del servidor por `hand_id`.
 - Todo queda en `logs/pipeline.log`.
 
@@ -63,7 +72,7 @@ arrancado, se reintenta en el siguiente arranque (o con `Stop`/`Start-ScheduledT
 |------|---------------|-----------------|
 | **Carpeta** `Hand_Review/<SPOT>/` | **Sí** | Es lo ÚNICO que decide el spot y la categoría de la web. |
 | **Tag de PT4** (mismo nombre que la carpeta) | No, pero recomendado | Solo se compara con la carpeta: si no coincide, sale el aviso `(!) la mano no tiene el tag '<SPOT>' en PT4`. No se envía a la web. |
-| **Nota de mano de PT4** | **Sí** | Es la `duda` que aparece en la web. Sin nota la mano NO se sube: se espera a que la escribas. Una vez subida, la duda no se edita desde la web. |
+| **Nota de mano de PT4** | **Sí** | Antes de `LISH` = `duda`; desde `LISH` (incluido) = `correccion`. Sin nota la mano NO se sube: se espera a que la escribas. Una vez subida, la duda no se edita desde la web. |
 
 Por qué conviene poner el tag aunque no sea obligatorio:
 
@@ -99,7 +108,8 @@ Copiar [../.env.example](../.env.example) como `.env`. Nunca subir `.env` a GitH
 | historial → `parse_position` | `posicion` (SB BB UTG MP HJ CO BTN, igual que la web) |
 | `.env` `DEFAULT_TIPO_RIVAL` | `tipo_rival` |
 | `.env` `HERO_ALIAS` | `jugador_alias` |
-| nota de mano PT4 | `duda` |
+| nota de mano PT4, antes de `LISH` | `duda` |
+| nota de mano PT4, desde `LISH` (incluido) | `correccion` (y `estado_revision = 'revisada'`); en una mano ya existente solo si estaba vacía |
 | no se envía (es el "Describe la mano" de drag&drop) | `narracionMano` (queda NULL) |
 | historial completo | solo local: parseo (no se envía) |
 | no se envía (no hay IA) | `analisis_ia` (queda NULL) |

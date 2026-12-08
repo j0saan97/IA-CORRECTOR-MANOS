@@ -43,6 +43,12 @@ def waiting_for_note() -> list[tuple[Path, str]]:
     return [(Path(p), h) for p, h in rows]
 
 
+def forget(path: Path) -> None:
+    """Quita la fila de una ruta (p. ej. la captura ya se movió a _archivo)."""
+    with _conn() as conn:
+        conn.execute("DELETE FROM processed WHERE path = ?", (str(path),))
+
+
 def mark(path: Path, hand_no: str | None, status: str, message: str = "") -> None:
     with _conn() as conn:
         conn.execute(

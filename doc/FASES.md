@@ -20,6 +20,9 @@
 - [x] Buscador (08/12/2026): estado Pendiente/Revisada real, corrección visible sin login,
   cualquier usuario puede corregir, contexto encima de la imagen y texto más grande en
   ordenador. Ver [DOCUMENTACION.md](DOCUMENTACION.md#buscador-modal-de-la-mano).
+- [x] Nota PT4 con `LISH` → corrección (sube ya como Revisada); captura movida a `_archivo/<SPOT>/`
+  tras subir; misma mano en varias carpetas → una mano con varias categorías (08/12/2026).
+- [ ] Probar con una mano real con `LISH` y otra guardada en dos carpetas.
 - [x] Borrar manos desde el modal, solo el dueño `y0saan`, con confirmación SI/NO (`borrar_mano.php`).
   Ver [DOCUMENTACION.md](DOCUMENTACION.md#borrar-manos-solo-el-dueño).
 - [ ] (Opcional) Entorno localhost con XAMPP: copia de la BD o Remote MySQL de cPanel.

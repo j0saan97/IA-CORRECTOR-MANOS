@@ -114,10 +114,13 @@ IA-CORRECTOR-MANOS/
 8. **Si la nota está vacía no se sube**: se guarda `sin_nota` en `state.db` (con el
    `hand_no`) y se avisa una vez. Cada 30 s el watcher vuelve a consultar PT4 para esas
    manos (sin repetir el OCR); cuando aparece la nota, sigue al paso 9.
-9. `library_uploader.py` hace POST a `api_upload.php` con la imagen y los campos
-   (la nota va en `duda`).
-10. `api_upload.php` valida el token, rechaza duplicados (`hand_id`), guarda la
-    imagen en `uploads/`, inserta en `manos_review` y enlaza la categoría.
+9. `note_parser.split_note` parte la nota en el primer `LISH`: antes = duda, desde `LISH` =
+   corrección. `library_uploader.py` hace POST a `api_upload.php` con la imagen y los campos
+   (`duda`, `correccion`, categoría = carpeta).
+10. `api_upload.php` valida el token, guarda la imagen en `uploads/`, inserta en `manos_review`
+    (como `revisada` si trae corrección) y enlaza la categoría. Si el `hand_id` ya existe (misma
+    mano en otra carpeta) responde 409 y solo añade la categoría (y la corrección si faltaba).
+10b. La captura se mueve a `Hand_Review/_archivo/<SPOT>/`.
 11. La mano aparece en `BUSCADORV2.html` como "⚠ Pendiente". El profesor entra con su
     usuario (cualquiera de `users_hand_review`) y escribe la CORRECCIÓN
     (`comentario.php` → `correccion`, `estado_revision = revisada`). La mano pasa a

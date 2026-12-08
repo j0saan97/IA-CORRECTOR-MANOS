@@ -17,7 +17,7 @@ def env(tmp_path, monkeypatch):
     img.write_bytes(b"x")
 
     nota = {"texto": ""}
-    calls = {"ocr": 0, "upload": 0}
+    calls = {"ocr": 0, "upload": 0, "fields": None}
 
     def fake_collect(path, hand_no=None):
         if not hand_no:
@@ -30,6 +30,7 @@ def env(tmp_path, monkeypatch):
 
     def fake_upload(r):
         calls["upload"] += 1
+        calls["fields"] = library_uploader.build_fields(r)
         return library_uploader.UploadResult("success", 7, "")
 
     monkeypatch.setattr(pipeline, "collect", fake_collect)
@@ -54,12 +55,61 @@ def test_nota_en_blanco_cuenta_como_sin_nota(env):
     assert calls["upload"] == 0
 
 
-def test_con_nota_se_sube(env):
+def archived(img: Path) -> Path:
+    return settings.HAND_REVIEW_DIR / "_archivo" / img.parent.name / img.name
+
+
+def test_con_nota_se_sube_y_se_mueve_a_archivo(env):
     img, nota, calls = env
     nota["texto"] = "¿Bet o check en river?"
     pipeline.process(img)
     assert calls["upload"] == 1
-    assert state.is_processed(img)
+    assert calls["fields"]["duda"] == "¿Bet o check en river?"
+    assert calls["fields"]["correccion"] == ""
+    assert not img.exists()                          # sale de la carpeta del spot
+    assert archived(img).exists()
+    assert state.is_processed(archived(img))
+    assert not watcher.is_capture(archived(img))     # el watcher no mira _archivo
+
+
+def test_nota_con_lish_envia_duda_y_correccion(env):
+    img, nota, calls = env
+    nota["texto"] = "SOLO CALL FLOP?\nlish call flop y raise turn"
+    pipeline.process(img)
+    assert calls["fields"]["duda"] == "SOLO CALL FLOP?"
+    assert calls["fields"]["correccion"] == "lish call flop y raise turn"
+
+
+def test_archivo_no_pisa_otra_captura(env):
+    img, nota, _ = env
+    nota["texto"] = "duda"
+    archived(img).parent.mkdir(parents=True)
+    archived(img).write_bytes(b"vieja")
+    pipeline.process(img)
+    assert archived(img).read_bytes() == b"vieja"
+    assert (archived(img).parent / "123_1.png").exists()
+
+
+def test_misma_mano_en_dos_carpetas_se_sube_por_las_dos(env, monkeypatch):
+    img, nota, calls = env
+    nota["texto"] = "duda"
+    (settings.HAND_REVIEW_DIR / "3BetPots").mkdir()
+    img2 = settings.HAND_REVIEW_DIR / "3BetPots" / "123.png"
+    img2.write_bytes(b"x")
+    real_collect = pipeline.collect
+
+    def collect_por_carpeta(path, hand_no=None):
+        r = real_collect(path, hand_no)
+        r.spot = Path(path).parent.name                # la categoría la manda la carpeta
+        return r
+
+    monkeypatch.setattr(pipeline, "collect", collect_por_carpeta)
+    pipeline.process(img)
+    cat_oop = calls["fields"]["categorias"]
+    pipeline.process(img2)
+    assert calls["upload"] == 2
+    assert cat_oop == "[11]"
+    assert calls["fields"]["categorias"] == "[5]"
 
 
 def test_recheck_sube_cuando_aparece_la_nota(env):
@@ -74,7 +124,7 @@ def test_recheck_sube_cuando_aparece_la_nota(env):
     watcher.recheck_notes()
     assert calls["upload"] == 1
     assert calls["ocr"] == 1                 # el recheck usa el hand_no guardado, sin OCR
-    assert state.is_processed(img)
+    assert state.is_processed(archived(img))
     assert state.waiting_for_note() == []
 
 

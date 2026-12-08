@@ -2,7 +2,7 @@
 from pathlib import Path
 
 from core import hh_parser
-from core.note_parser import note_to_text
+from core.note_parser import note_to_text, split_note
 from core.ocr import from_filename, normalize
 
 STARS = """PokerStars Hand #262709582290:  Hold'em No Limit (€0.10/€0.25 EUR) - 2026/11/14 15:00:56 CET
@@ -101,6 +101,27 @@ def test_note_plain_and_empty():
 
 
 # --- historial ---
+def test_split_note_sin_lish():
+    assert split_note("SOLO CALL FLOP?") == ("SOLO CALL FLOP?", "")
+    assert split_note("") == ("", "")
+    assert split_note(None) == ("", "")
+
+
+def test_split_note_con_lish_cualquier_caso():
+    for marca in ("LISH", "lish", "Lish"):
+        nota = f"SOLO CALL FLOP?\n{marca} call flop, raise turn si cae trébol"
+        assert split_note(nota) == ("SOLO CALL FLOP?", f"{marca} call flop, raise turn si cae trébol")
+
+
+def test_split_note_solo_correccion_y_primer_lish():
+    assert split_note("LISH: fold preflop") == ("", "LISH: fold preflop")
+    assert split_note("duda LISH uno LISH dos") == ("duda", "LISH uno LISH dos")
+
+
+def test_split_note_no_corta_palabras():
+    assert split_note("publish English") == ("publish English", "")
+
+
 def test_stars():
     i = hh_parser.parse(STARS)
     assert (i.sala, i.nivel_stake, i.hero, i.posicion, i.jugadores) == (
