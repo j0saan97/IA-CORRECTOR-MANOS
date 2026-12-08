@@ -186,7 +186,7 @@ Tareas:
 - [x] Correcciones posteriores (08/12/2026): `LISH` añadido o cambiado en PT4 en una mano ya
   subida → solo se envía la corrección (`core/correcciones.py` + `api_correccion.php` en dev y
   main de poker_library). Manda PT4. Tests en `tests/test_correcciones.py`.
-- [ ] Probar con una mano real: añadir `LISH` a la nota de una mano ya subida y ver en la web
-  que pasa a Revisada con esa corrección en menos de un minuto.
+- [x] Probado con mano real (08/12/2026): `LISH` añadido en PT4 a la 262935585815 (id 88) →
+  en la web pasa a Revisada con esa corrección; la duda no cambia.
 - [x] Activado (08/12/2026): `PT4_AUTO=1` en `.env`, tarea reiniciada. Primera pasada: 47 manos
   subidas (59 parejas mano/etiqueta), 53 parejas esperando nota. Comprobado en la web por el usuario.
