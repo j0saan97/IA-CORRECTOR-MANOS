@@ -31,6 +31,12 @@ def _conn() -> sqlite3.Connection:
                processed_at TEXT,
                PRIMARY KEY (hand_no, tag))"""
     )
+    conn.execute(
+        """CREATE TABLE IF NOT EXISTS correcciones (
+               hand_no TEXT PRIMARY KEY,
+               enviada TEXT,
+               sent_at TEXT)"""
+    )
     return conn
 
 
@@ -52,6 +58,28 @@ def folder_hand_nos() -> set[str]:
     with _conn() as conn:
         rows = conn.execute("SELECT hand_no FROM processed WHERE hand_no IS NOT NULL").fetchall()
     return {r[0] for r in rows}
+
+
+def uploaded_hand_nos() -> set[str]:
+    """Manos que están en la web (subidas por cualquiera de los dos modos)."""
+    with _conn() as conn:
+        rows = conn.execute(
+            """SELECT hand_no FROM processed WHERE status = 'ok' AND hand_no IS NOT NULL
+               UNION SELECT hand_no FROM pt4 WHERE status = 'ok'""").fetchall()
+    return {r[0] for r in rows}
+
+
+def correccion_get(hand_no: str) -> str | None:
+    """Última corrección enviada a la web para esa mano (None = no consta)."""
+    with _conn() as conn:
+        row = conn.execute("SELECT enviada FROM correcciones WHERE hand_no = ?", (hand_no,)).fetchone()
+    return row[0] if row else None
+
+
+def correccion_mark(hand_no: str, enviada: str) -> None:
+    with _conn() as conn:
+        conn.execute("INSERT OR REPLACE INTO correcciones VALUES (?, ?, ?)",
+                     (hand_no, enviada, datetime.now().isoformat(timespec="seconds")))
 
 
 def pt4_get(hand_no: str, tag: str) -> tuple[str, str] | None:

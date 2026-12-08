@@ -11,6 +11,7 @@ python main.py --dry-run                   # vigilancia sin subir (para probar)
 python main.py --pt4 --dry-run             # modo PT4: lista qué subiría y genera las imágenes
 python main.py --pt4                       # modo PT4: una pasada real (sube)
 python main.py --imagen HAND_NO            # dibuja una mano en imagenes_generadas/<HAND_NO>.png
+python main.py --correcciones --dry-run    # correcciones LISH nuevas de manos ya subidas (sin enviar)
 python -m pytest                           # tests
 ```               
 
@@ -68,12 +69,31 @@ no la de la nota.
 | Varias etiquetas de spot | Se sube una sola vez, con todas esas categorías |
 | Jugada antes del 22/11 | No se sube nunca, tenga lo que tenga |
 | Ya la subiste guardándola en una carpeta | El modo PT4 no la toca, porque manda la carpeta |
-| Ya está subida y cambias la nota | La web no se actualiza; ese cambio se hace a mano en la web |
+| Ya está subida y añades o cambias la corrección (`LISH`) | Se envía solo la corrección (ver abajo) |
+| Ya está subida y cambias la duda (lo de antes de `LISH`) | La web no se actualiza; ese cambio se hace a mano en la web |
 
 - Lo que activa la subida automática es `PT4_AUTO=1` en el `.env` del PC, no el código de `main`.
 - PT4 solo guarda la nota al cerrar la ventana de notas; hasta entonces el script no la ve.
   Escribe la duda entera antes de cerrarla: la mano se sube con la primera nota que encuentra.
 - `Review` = manos genéricas para revisar, sin spot concreto.
+
+#### Corrección añadida después de subir la mano (los dos modos)
+
+Cada minuto (`core/correcciones.py`, dentro del modo vigilancia) se lee la nota de PT4 de todas
+las manos ya subidas. Si tiene `LISH` y esa corrección es nueva o distinta de la última enviada,
+se manda **solo la corrección** a `api_correccion.php` (misma carpeta y token que `api_upload.php`):
+
+- **Manda PT4:** sustituye la corrección que haya en la web, aunque la haya escrito alguien allí,
+  y marca la mano como Revisada. No se toca la imagen, la duda ni las categorías.
+- Solo se envía cuando la corrección cambia en PT4. Si después alguien la edita en la web, se
+  queda así hasta que vuelvas a cambiar el `LISH` en PT4.
+- Si borras el `LISH` en PT4, la web no se toca.
+- Si la mano ya no está en la web (borrada), se avisa una vez en el log y no se reintenta.
+- La última corrección enviada de cada mano queda en la tabla `correcciones` de `state.db`
+  (al subir una mano se apunta la corrección con la que entra).
+- `python main.py --correcciones --dry-run` lista lo que enviaría; `--correcciones` lo envía.
+- Al activarlo (08/12/2026) las 4 manos que ya habían entrado con corrección se apuntaron como
+  enviadas con su texto actual, para no pisar nada de la web.
 
 ### Modo vigilancia (watcher)
 
@@ -97,7 +117,8 @@ no la de la nota.
 - **Misma mano en varias carpetas** (dos spots a la vez): se procesa cada captura. Manda la
   carpeta; los tags de PT4 no cuentan. La primera crea la mano; las siguientes no la duplican:
   el servidor le añade la categoría de su carpeta (y la corrección si aún no tenía).
-- Las manos ya subidas no se actualizan desde PT4: si cambias la nota después, corrige en la web.
+- Manos ya subidas: si después añades o cambias el `LISH` en PT4, se envía solo la corrección
+  (ver "Corrección añadida después de subir la mano"). Los cambios en la duda no se envían.
 - Una mano ya subida no se repite: `state.db` por archivo y 409 del servidor por `hand_id`.
 - Todo queda en `logs/pipeline.log`.
 

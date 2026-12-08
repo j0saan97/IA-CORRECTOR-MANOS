@@ -114,6 +114,8 @@ def _upload(r: Result) -> str:
     up = library_uploader.upload(r)
     estado = "Revisada" if r.correccion else "Pendiente"
     if up.status == "success":
+        # La corrección con la que entró: correcciones.sync() solo envía cambios posteriores
+        state.correccion_mark(r.hand_no, r.correccion)
         return f"Mano {r.hand_no} subida a la biblioteca (id {up.id}, {r.spot}, {estado})."
     # Ya estaba (otra carpeta u otra etiqueta): el servidor le añade esta categoría
     return f"Mano {r.hand_no}: ya estaba en la biblioteca (id {up.id}); añadida la categoría {r.spot}."

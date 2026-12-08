@@ -147,7 +147,7 @@ def run(dry_run: bool = False) -> int:
     observer.schedule(_Handler(enqueue), str(root), recursive=True)
     observer.start()
     next_recheck = time.monotonic() + NOTE_RECHECK_SECONDS
-    if settings.PT4_AUTO and not dry_run:
+    if not dry_run:                      # etiquetas de PT4 (si PT4_AUTO) y correcciones LISH
         from core import pt4_watcher
         pt4_watcher.start_thread()
     try:

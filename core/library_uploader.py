@@ -69,6 +69,33 @@ def upload(r) -> UploadResult:
     raise UploadError(f"HTTP {resp.status_code}: {body.get('message', body)}")
 
 
+def correction_url() -> str:
+    """api_correccion.php, en la misma carpeta que api_upload.php."""
+    return settings.API_UPLOAD_URL.rsplit("/", 1)[0] + "/api_correccion.php"
+
+
+def send_correction(hand_no: str, correccion: str) -> UploadResult:
+    """Sustituye SOLO la corrección de una mano ya subida (y la marca revisada).
+    status: 'success' (con id) o 'not_found' (la mano no está en la web)."""
+    if not settings.API_UPLOAD_URL or not settings.API_TOKEN:
+        raise UploadError("Falta API_UPLOAD_URL o API_TOKEN en el .env")
+    resp = requests.post(
+        correction_url(),
+        headers={"X-Api-Token": settings.API_TOKEN},
+        data={"hand_id": hand_no, "correccion": correccion},
+        timeout=30,
+    )
+    try:
+        body = resp.json()
+    except ValueError:
+        raise UploadError(f"HTTP {resp.status_code}: respuesta no JSON: {resp.text[:200]}")
+    if resp.status_code == 200 and body.get("status") == "success":
+        return UploadResult("success", body.get("id"), "cambiada" if body.get("cambiada") else "igual")
+    if resp.status_code == 404:
+        return UploadResult("not_found", None, "")
+    raise UploadError(f"HTTP {resp.status_code}: {body.get('message', body)}")
+
+
 def check() -> str:
     """Comprueba que el endpoint existe y que el token es válido (sin subir nada).
     Con token válido y sin imagen, api_upload.php responde 400 'Falta la imagen'."""

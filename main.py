@@ -86,8 +86,17 @@ def main() -> int:
                         help="Una pasada por las etiquetas de PT4 (con --dry-run: ver qué subiría)")
     parser.add_argument("--imagen", metavar="HAND_NO",
                         help="Genera la imagen de una mano en imagenes_generadas/ sin subirla")
+    parser.add_argument("--correcciones", action="store_true",
+                        help="Envía las correcciones LISH nuevas de manos ya subidas "
+                             "(con --dry-run: solo las lista)")
     args = parser.parse_args()
     setup_logging()
+
+    if args.correcciones:
+        from core import correcciones
+        hechas = correcciones.sync(dry_run=args.dry_run)
+        print(f"\nCorrecciones: {len(hechas)}")
+        return 0
 
     if args.check:
         return 0 if run_checks() else 1

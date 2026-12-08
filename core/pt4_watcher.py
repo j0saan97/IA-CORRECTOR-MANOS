@@ -66,11 +66,18 @@ def poll(dry_run: bool = False) -> list[tuple[str, str, str]]:
 
 
 def loop() -> None:
-    _say(f"Mirando etiquetas de PT4 cada {settings.PT4_POLL_SECONDS} s "
-         f"({', '.join(tags())}; manos desde el {settings.FECHA_MINIMA:%d/%m/%Y}).")
+    """Cada PT4_POLL_SECONDS: subida desde etiquetas (si PT4_AUTO) y correcciones LISH
+    añadidas a manos ya subidas (siempre)."""
+    from core import correcciones
+    if settings.PT4_AUTO:
+        _say(f"Mirando etiquetas de PT4 cada {settings.PT4_POLL_SECONDS} s "
+             f"({', '.join(tags())}; manos desde el {settings.FECHA_MINIMA:%d/%m/%Y}).")
+    _say("Mirando correcciones (LISH) nuevas en las notas de las manos ya subidas.")
     while True:
         try:
-            poll()
+            if settings.PT4_AUTO:
+                poll()
+            correcciones.sync()
         except Exception as e:                           # p. ej. PT4 cerrado
             _say(f"[ERROR] no se pudo consultar PT4: {e}", logging.ERROR)
         time.sleep(settings.PT4_POLL_SECONDS)

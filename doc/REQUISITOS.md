@@ -16,6 +16,7 @@
 | RF-10 | ~~Mostrar `analisis_ia` en el modal del buscador~~ | Descartado: el análisis lo pega el usuario a mano |
 | RF-11 | Modo `--dry-run` que procesa sin subir y `--check` que valida conexiones | Hecho |
 | RF-12 | Registrar cada mano procesada y los errores en `logs/pipeline.log` | Hecho |
+| RF-21 | Corrección (`LISH`) añadida o cambiada en PT4 en una mano ya subida → se envía solo la corrección (`api_correccion.php`), sustituye la de la web (manda PT4) y la mano queda Revisada; no se vuelve a subir la mano | Hecho (08/12/2026) |
 | RF-20 | Premisa: las manos jugadas antes del 22/11/2026 (inicio con el coach) no se suben nunca, en ningún modo (`FECHA_MINIMA`) | Hecho (rama Fase 6) |
 
 ### Objetivo final: subida automática desde PT4, sin capturas (Fase 6)

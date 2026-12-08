@@ -93,6 +93,29 @@ def tagged_hands(tags: list[str], desde: date) -> list[tuple[str, str]]:
         return [(str(h), t) for h, t in cur.fetchall()]
 
 
+def notes_for(hand_nos: list[str]) -> dict[str, str]:
+    """Nota de PT4 (texto) de cada mano, en una sola consulta. Manos sin nota: ''."""
+    out = {str(h): "" for h in hand_nos}
+    if not out:
+        return out
+    with connect() as conn, conn.cursor() as cur:
+        cur.execute(
+            """SELECT s.hand_no, n.note
+                 FROM cash_hand_summary s
+                 JOIN notes n ON n.id_x = s.id_hand AND n.enum_type = %s AND NOT n.flg_tournament
+                WHERE s.hand_no = ANY(%s)
+                ORDER BY s.hand_no, n.date_note""",
+            (settings.PT4_HAND_ENUM_TYPE, list(out)),
+        )
+        parts: dict[str, list[str]] = {}
+        for h, note in cur.fetchall():
+            t = note_to_text(note)
+            if t:
+                parts.setdefault(str(h), []).append(t)
+    out.update({h: "\n".join(p) for h, p in parts.items()})
+    return out
+
+
 def check() -> str:
     """Comprueba conexión y tablas. Devuelve un resumen o lanza excepción."""
     with connect() as conn, conn.cursor() as cur:
