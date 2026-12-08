@@ -17,6 +17,18 @@
 | RF-11 | Modo `--dry-run` que procesa sin subir y `--check` que valida conexiones | Hecho |
 | RF-12 | Registrar cada mano procesada y los errores en `logs/pipeline.log` | Hecho |
 
+### Objetivo final: subida automática desde PT4, sin capturas (Fase 6)
+
+| ID | Requisito | Estado |
+|----|-----------|--------|
+| RF-13 | Leer de la base de PT4, cada minuto, las manos con una etiqueta de spot (`tags` + `lookup_tags`, mismo nombre que la categoría) y subirlas sin que el usuario guarde nada en local | Pendiente |
+| RF-14 | La categoría la dan las etiquetas de PT4: una mano con varias etiquetas = una mano en la web con varias categorías | Pendiente |
+| RF-15 | Mismas reglas que ahora: sin nota no se sube (se espera); `LISH` separa duda y corrección | Pendiente |
+| RF-16 | No subir el histórico: PT4 no guarda cuándo se puso una etiqueta, así que al activar el modo se toma una "foto" de las manos ya etiquetadas y solo se suben las etiquetadas después (o desde una fecha configurable) | Pendiente |
+| RF-17 | Imagen de la mano sin captura: el script genera un PNG a partir del historial (mesa, posiciones, stacks, cartas con color de palo y acciones por calle). Si hay captura en `Hand_Review/<SPOT>/`, se usa la captura | Pendiente (decidir opción, ver FASES) |
+| RF-18 | Etiqueta de PT4 sin categoría en la web → aviso en el log y no se sube con esa categoría | Pendiente |
+| RF-19 | El modo carpetas sigue funcionando a la vez durante la transición, sin duplicar manos (409) | Pendiente |
+
 ## Requisitos no funcionales
 
 - **Privacidad:** no hay IA; las manos solo salen del PC hacia poker-library.com.

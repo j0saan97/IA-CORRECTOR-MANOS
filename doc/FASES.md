@@ -8,6 +8,7 @@
 | 3 — Subida real de una mano | Completada |
 | 4 — ~~Apuntes + IA~~ → Solo manos con nota | Completada (08/12/2026: IA eliminada) |
 | 5 — Automático | **En curso**: watcher y arranque con Windows hechos; falta pasar a producción |
+| 6 — Subida desde PT4 sin capturas (objetivo final) | **Pendiente** |
 
 ## Pendientes fuera de fase
 
@@ -22,7 +23,12 @@
   ordenador. Ver [DOCUMENTACION.md](DOCUMENTACION.md#buscador-modal-de-la-mano).
 - [x] Nota PT4 con `LISH` → corrección (sube ya como Revisada); captura movida a `_archivo/<SPOT>/`
   tras subir; misma mano en varias carpetas → una mano con varias categorías (08/12/2026).
-- [ ] Probar con una mano real con `LISH` y otra guardada en dos carpetas.
+- [x] Probado con mano real con `LISH` (262873246393 → id 45, revisada, 08/12/2026).
+- [ ] Probar una mano guardada en dos carpetas.
+- [ ] **Añadir las categorías que faltan.** Revisar qué spots usas y no existen aún. Ojo: en PT4
+  todavía no existen las etiquetas `4BetPots` ni `MultiwayPots` (sí en la web); hay que crearlas
+  en PT4 con el mismo nombre para la Fase 6. Etiquetas de PT4 que existen y no son spots (sin uso):
+  Deeprun, Fish, Maniac, PlayedBadly, PlayedWell, Regular, Shark, Tilt.
 - [x] Borrar manos desde el modal, solo el dueño `y0saan`, con confirmación SI/NO (`borrar_mano.php`).
   Ver [DOCUMENTACION.md](DOCUMENTACION.md#borrar-manos-solo-el-dueño).
 - [ ] (Opcional) Entorno localhost con XAMPP: copia de la BD o Remote MySQL de cPanel.
@@ -105,3 +111,46 @@ Cambio de enfoque el 08/12/2026: las manos las corrige el profesor en la web, si
 - [ ] Pasar a producción: confirmar `config_api.php` en la carpeta real y cambiar
   `API_UPLOAD_URL` en `.env` a la web real.
 - [ ] Opcional: `HAND_REVIEW_DIR` → `G:/Mi unidad/Hand_Review` (Google Drive).
+
+## Fase 6 — Subida desde PT4 sin capturas (objetivo final)
+
+Objetivo: etiquetar la mano en PT4 y escribir la nota (duda y, si la hay, `LISH` + corrección);
+el script la detecta en la base de PT4 y la sube sola. Sin guardar capturas en local.
+Requisitos RF-13 a RF-19 en [REQUISITOS.md](REQUISITOS.md).
+
+Datos de PT4 comprobados (08/12/2026, solo lectura):
+
+- La tabla `tags` tiene `id_x` (= `id_hand`), `enum_type`, `flg_tournament`, `id_tag`, `flg_auto`.
+  **No guarda la fecha en que se etiqueta** → hace falta la "foto inicial" (RF-16).
+- Manos etiquetadas ahora: Review 248 (168 con nota), vsRECRE 16, ManosTopValue 15, 3BetPots 7,
+  DudaSize 7, ErrorGrave 4, OOP 3, BlindWar 0. Sin la foto inicial se subirían todas de golpe.
+
+Cómo se implementaría:
+
+1. `pt4_connector.tagged_hands()`: consulta `tags` + `lookup_tags` + `cash_hand_summary` filtrando
+   por los nombres de spot; devuelve `hand_no`, etiquetas y nota. Solo lectura, como ahora.
+2. `core/pt4_watcher.py`: cada 60 s compara con `state.db` (tabla nueva `pt4_seen(hand_no, tag)`) y
+   procesa las parejas mano/etiqueta nuevas. Arranca con la tarea de Windows de siempre.
+3. Foto inicial: la primera vez marca como vistas todas las parejas que ya existen (no se suben).
+   Opción `PT4_DESDE=AAAA-MM-DD` en `.env` para subir también las jugadas desde esa fecha.
+4. Reglas iguales que ahora: sin nota → espera; `LISH` → corrección y `revisada`; varias etiquetas
+   → una mano con varias categorías (el servidor ya lo hace con el 409).
+5. Imagen (decidir):
+   - **A) Imagen generada por el script (recomendada):** PNG con Pillow a partir del historial
+     (mesa, posiciones, stacks en BB, cartas con colores de palo, acciones por calle). No cambia
+     la web. Se recupera la lógica de `hh_summary.py` del historial de git.
+   - **B) Sin imagen:** la web acepta manos sin foto y el modal pinta el historial en texto.
+     Cambia `api_upload.php`, `get_hands.php` y el buscador.
+   - **C) Captura automática del replayer de PT4:** frágil (ventanas, resolución). Descartada.
+   - En A y B: si existe captura en `Hand_Review/<SPOT>/` para esa mano, se usa la captura.
+6. Convivencia: el modo carpetas sigue activo; si la misma mano llega por los dos lados, el 409
+   evita duplicarla.
+
+Tareas:
+
+- [ ] Decidir imagen (A / B) y si la etiqueta `Review` (248 manos) entra en la subida automática.
+- [ ] Crear en PT4 las etiquetas `4BetPots` y `MultiwayPots`.
+- [ ] `tagged_hands()` + tabla `pt4_seen` + foto inicial, con tests.
+- [ ] Generador de imagen (si A) o cambios en la web (si B).
+- [ ] `pt4_watcher` enganchado al arranque, `--dry-run` para ver qué subiría sin subir.
+- [ ] Probar con una mano nueva etiquetada en PT4 y pasar a producción.
