@@ -88,6 +88,10 @@ se manda **solo la corrección** a `api_correccion.php` (misma carpeta y token q
 - Solo se envía cuando la corrección cambia en PT4. Si después alguien la edita en la web, se
   queda así hasta que vuelvas a cambiar el `LISH` en PT4.
 - Si borras el `LISH` en PT4, la web no se toca.
+- **Corregir en la web sigue funcionando igual:** cualquier usuario logueado abre la mano, escribe
+  la corrección y "Guardar corrección" (`comentario.php`); la mano pasa a Revisada y la ve todo el
+  mundo. El script solo la pisa si **después** añades o cambias el `LISH` de esa mano en PT4
+  (manda PT4). Si corriges solo en la web y no tocas el `LISH` en PT4, se queda como está.
 - Si la mano ya no está en la web (borrada), se avisa una vez en el log y no se reintenta.
 - La última corrección enviada de cada mano queda en la tabla `correcciones` de `state.db`
   (al subir una mano se apunta la corrección con la que entra).
