@@ -159,6 +159,13 @@ Orden del modal:
 | Quién puede loguearse y corregir (`auth.php`, `comentario.php`) | Solo `user_type = 'top_reg'` | Cualquier usuario de `users_hand_review` (igual que `upload.php`) |
 | Tamaño de texto en ordenador (≥ 992 px) | 0,85 rem | 1,1 rem (en móvil sin cambios) |
 
+### Filtros por defecto
+
+Al abrir el buscador ya vienen puestos **No Limit Holdem / CASH GAME / 6Max - SIN ANTE**
+(nivel, rival, clasificación, estado y posición en "todos"). Se pueden cambiar normalmente.
+Se definen en `FILTROS_POR_DEFECTO` dentro de `BUSCADORV2.html`. Ojo: las manos de ZOOM
+(subtipo `ZOOM`) no salen con el filtro por defecto; hay que cambiar el subtipo.
+
 ### Borrar manos (solo el dueño)
 
 - Solo el usuario **y0saan** (dueño de la web) puede borrar manos. Con ese login aparece una
