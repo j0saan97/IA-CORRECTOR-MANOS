@@ -12,7 +12,8 @@ python main.py --pt4 --dry-run             # modo PT4: lista qué subiría y gen
 python main.py --pt4                       # modo PT4: una pasada real (sube)
 python main.py --imagen HAND_NO            # dibuja una mano en imagenes_generadas/<HAND_NO>.png
 python -m pytest                           # tests
-```
+```               
+
 
 ### Fecha mínima (los dos modos)
 
@@ -35,6 +36,10 @@ vigilar las carpetas, cada `PT4_POLL_SECONDS` (60 s):
    en BB y cartas del hero y del showdown (también las que se tiran en el resumen); board y bote;
    una columna por calle con las acciones en BB (bets con % del bote, all-in) y el resultado.
    Cartas de 4 colores: picas negro, corazones rojo, diamantes azul, tréboles verde.
+   El PNG lleva dentro el nº de mano (metadato `hand_no`); justo antes de subir se comprueba que
+   coincide con el `hand_id` y, si no, la mano no se sube (queda como `error`).
+   Tests: `test_replay_cuadra.py` (los números cuadran con el resumen del historial) y
+   `test_imagen.py` (lo dibujado es igual a esos números y nada se sale ni se pisa).
 4. **La categoría es la etiqueta.** Varias etiquetas = una mano con varias categorías (la 2ª
    subida recibe 409 y el servidor añade la categoría).
 5. **Las manos que pasan por el modo carpetas no se tocan** (manda la carpeta): quedan como

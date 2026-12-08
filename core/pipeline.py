@@ -153,6 +153,8 @@ def process_pt4(hand_no: str, tag: str, dry_run: bool = False) -> Result:
         raise WaitingForNote(msg)
 
     try:
+        from core import hand_image
+        hand_image.check_matches(image, hand_no)     # nunca subir la imagen de otra mano
         msg = _upload(r)
     except Exception as e:
         log.error("PT4 %s/%s -> subida fallida: %s", hand_no, tag, e)

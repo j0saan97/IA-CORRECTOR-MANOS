@@ -165,6 +165,15 @@ Tareas:
   ganado + rake, all-in, board, cartas, nº de acciones por calle) cuadran con el resumen del
   propio historial. Corre sobre las 86 manos reales etiquetadas desde el 22/11 (0 fallos) y
   detecta errores metidos a propósito en el parser (86/86 y 62/86 manos).
+- [x] `tests/test_imagen.py` (las 86 manos reales + ejemplos + mesa de 9):
+  1. **Identidad:** el PNG lleva su nº de mano dentro (metadato `hand_no`); antes de subir se
+     comprueba que coincide con el `hand_id` y si no, no se sube (`ImageMismatch`).
+  2. **Contenido:** todo lo dibujado (posiciones, stacks, cartas y su color, board, bote,
+     acciones por calle y en su línea, showdown, ganador) es igual a los datos de la mano.
+  3. **Maquetación:** cada texto/carta dentro de su caja y de la imagen, nada se pisa y dos
+     textos de la misma línea tienen al menos 6 px entre ellos.
+  Detectó dos fallos reales de diseño en mesas de 9 (stack del hero bajo sus cartas y
+  "UTG+1Fold" pegado), ya corregidos.
 - [ ] Decidir si `Review` entra (`PT4_ETIQUETAS`): si no, poner las demás etiquetas en `.env`.
 - [ ] Crear en PT4 las etiquetas `4BetPots` y `MultiwayPots`.
 - [ ] Revisar unas cuantas imágenes en `imagenes_generadas/` y dar el visto bueno.
