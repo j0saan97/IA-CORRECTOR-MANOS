@@ -159,6 +159,19 @@ Orden del modal:
 | Quién puede loguearse y corregir (`auth.php`, `comentario.php`) | Solo `user_type = 'top_reg'` | Cualquier usuario de `users_hand_review` (igual que `upload.php`) |
 | Tamaño de texto en ordenador (≥ 992 px) | 0,85 rem | 1,1 rem (en móvil sin cambios) |
 
+### Borrar manos (solo el dueño)
+
+- Solo el usuario **y0saan** (dueño de la web) puede borrar manos. Con ese login aparece una
+  papelera 🗑️ arriba a la derecha del modal (junto a la ×); para el resto no se muestra.
+- Al pulsarla pide confirmación: "¿Seguro que quieres borrar esta mano de la librería?" **SI / NO**.
+  NO (o Esc, o clic fuera) cancela.
+- `borrar_mano.php` (POST JSON `{nick, password, mano_id}`) comprueba en el servidor la contraseña
+  y que el nick sea `y0saan` (si no, 403); borra `mano_categorias` + `manos_review` en una
+  transacción y después la imagen de `uploads/` si ninguna otra mano la usa.
+- **No se puede deshacer.** Si la captura sigue en `Hand_Review/<SPOT>/`, el watcher no la vuelve
+  a subir (está como `ok` en `state.db`); para resubirla, borra su fila de `state.db` o usa
+  `python main.py --file RUTA.png`.
+
 Nota: `auth.php` también lo usa `drag-and_dropV4.html`, así que su login acepta ya cualquier
 usuario registrado (la subida en `upload.php` ya lo hacía). Las copias de
 `poker-library-buscar/` no se tocaron: dev y producción usan los archivos de la raíz.

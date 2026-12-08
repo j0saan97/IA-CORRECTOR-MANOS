@@ -45,6 +45,7 @@ PokerStars.** Winamax y Yatahay se validarán en versiones posteriores (no se bl
 | 22/11/2026 | v1 solo valida PokerStars; Winamax y Yatahay quedan en el código sin bloquear | Acotar las pruebas; las otras salas llegan en versiones posteriores |
 | 08/12/2026 | **Se quita la IA** (Ollama, `ai_analyzer.py`, `hh_summary.py`, `knowledge_base/`) | Las manos las corrige el profesor en la web; la IA local daba análisis malos (ver abajo, se deja como histórico) |
 | 08/12/2026 | Cualquier usuario registrado puede loguearse y corregir; la corrección y el estado se ven sin login | Petición del usuario: que cualquier corrección hecha estando logueado la vea todo el mundo |
+| 08/12/2026 | Solo `y0saan` puede borrar manos; se valida en el servidor (`borrar_mano.php`), no solo ocultando el botón | Es el dueño de la web; ocultar el botón no basta porque el endpoint se puede llamar a mano |
 | 08/12/2026 | Sin nota en PT4 la mano no se sube; se re-consulta PT4 cada 30 s | La duda no se puede editar en la web después (`comentario.php` solo toca `correccion`), así que se sube cuando la nota ya existe |
 
 ## Problemas encontrados
