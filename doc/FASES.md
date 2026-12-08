@@ -6,7 +6,7 @@
 | 1 — Lectura local sin subir | Completada |
 | 2 — Servidor | Completada (en dev) |
 | 3 — Subida real de una mano | Completada |
-| 4 — Apuntes + IA | **Pendiente** |
+| 4 — ~~Apuntes + IA~~ → Solo manos con nota | Completada (08/12/2026: IA eliminada) |
 | 5 — Automático | **En curso**: watcher y arranque con Windows hechos; falta pasar a producción |
 
 ## Pendientes fuera de fase
@@ -21,8 +21,7 @@
 
 ## Fase 0 — Preparación
 
-- [x] Instalar Python 3.11+ (3.14.2), Tesseract OCR (5.5.3) y Ollama.
-- [x] `ollama pull qwen2.5:7b`
+- [x] Instalar Python 3.11+ (3.14.2) y Tesseract OCR (5.5.3). (Ollama ya no hace falta.)
 - [x] Copiar `.env.example` → `.env` y rellenar.
 - [x] `pip install -r requirements.txt`
 - [x] Verificar los puntos de [INVESTIGACION.md](INVESTIGACION.md#verificaciones-en-el-equipo).
@@ -71,25 +70,20 @@ subtipo desde el historial (ZOOM / 6Max / 9max, CON/SIN ANTE), categoría por sp
 - [ ] Limpiar la mano de prueba en phpMyAdmin (dev), subida antes del cambio:
   `UPDATE manos_review SET narracionMano = NULL WHERE id = 42;`
 
-## Fase 4 — Apuntes + IA
+## Fase 4 — Solo manos con nota (antes "Apuntes + IA")
 
-- [ ] Exportar apuntes de Drive a `knowledge_base/<SPOT>.md`
-  (ahora los 9 `.md` solo tienen el título).
-- [x] `core/ai_analyzer.py` enganchado en `pipeline.py` (después de la subida) → guarda
-  `Hand_Review/<SPOT>/<hand_id>.txt` (no va en el POST). Si la IA falla, la mano se sube igual.
-- [x] `core/hh_summary.py`: resumen exacto de la mano en español (posiciones, cartas, acciones
-  por calle en BB, bote, all-in). Va en el `.txt` y es lo que lee la IA.
-- [ ] **Calidad de la IA insuficiente** con `qwen2.5:7b` en CPU (ver
-  [INVESTIGACION.md](INVESTIGACION.md#calidad-del-análisis-con-qwen257b)). Decidir modelo/enfoque:
-  - **A)** IA en la nube (Claude): mucho mejor razonamiento y rápido; céntimos por mano; la mano
-    (historial, duda, apuntes) sale del PC. Recomendada si eso no importa.
-  - **B)** Seguir en local: actualizar driver NVIDIA + apuntes + modelo mayor. Lento, calidad dudosa.
-  - **C)** Sin veredicto IA: `.txt` = resumen exacto + regla de los apuntes del spot. Fiable y gratis.
-- [ ] Decir dónde están los apuntes (Drive, PDF...) para pasarlos a `knowledge_base/` (hace falta en A, B y C).
-- [ ] (Si B) Actualizar driver NVIDIA (ahora 560.94) y quitar `OLLAMA_NUM_GPU=0` del `.env`.
-- [ ] Probar varias manos con `--dry-run` y ajustar el prompt.
-- ~~Mostrar `analisis_ia` en el modal del buscador~~ → descartado (22/11/2026): el
-  análisis lo valida el usuario y lo pega a mano.
+Cambio de enfoque el 08/12/2026: las manos las corrige el profesor en la web, sin IA.
+
+- [x] Eliminados `core/ai_analyzer.py`, `core/hh_summary.py` (+ test), `knowledge_base/`,
+  las variables de Ollama y su comprobación en `--check`. Ya no se crea `<SPOT>/<hand_id>.txt`.
+- [x] Sin nota en PT4 no se sube: estado `sin_nota` en `state.db`, aviso una vez, y el watcher
+  re-consulta PT4 cada 30 s con el `hand_no` guardado (sin OCR). Tests en `tests/test_pipeline.py`.
+- [x] Revisado en poker_library: el profesor (usuario `top_reg`) escribe la corrección en
+  `BUSCADORV2.html` → `comentario.php` (`correccion`, `estado_revision = revisada`).
+  La `duda` no se edita desde la web.
+- [ ] Probar con una mano real: captura sin nota → aviso; escribir la nota (y cerrar la
+  ventana de notas) → se sube en menos de 30 s.
+- [ ] (Opcional) Quitar `OLLAMA_*` del `.env` local (ya no se leen) y desinstalar Ollama.
 
 ## Fase 5 — Automático
 

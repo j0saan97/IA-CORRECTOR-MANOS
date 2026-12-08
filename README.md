@@ -1,20 +1,22 @@
-# IA Corrector de Manos (Poker Coach IA local)
+# Corrector de Manos (PT4 → poker-library.com)
 
-Guarda una captura de PT4 en `Hand_Review/<SPOT>/` y la mano aparece en
-buscar.poker-library.com con imagen, historial, duda, categoría y pre-análisis de IA local.
+Guarda una captura de PT4 en `Hand_Review/<SPOT>/`, escribe tu duda en la **nota de mano**
+de PT4 y la mano aparece en buscar.poker-library.com con imagen, duda y categoría.
+Sin nota no se sube: el script espera a que la escribas. La corrección la hace el profesor
+en la web (usuario `top_reg`, botón "Guardar corrección"). No hay IA.
 
 Documentación completa en [doc/](doc/README.md): arquitectura, requisitos, fases,
 documentación técnica e investigación de problemas.
 
 ## Instalación rápida
-1. Python 3.11+, Tesseract OCR y Ollama (`ollama pull qwen2.5:7b`).
+1. Python 3.11+ y Tesseract OCR.
 2. `pip install -r requirements.txt`
 3. Copiar `.env.example` a `.env` y rellenar.
 
 ## Uso
 ```
 python main.py --check                     # comprueba conexiones
-python main.py --file RUTA.png --dry-run   # procesa una captura sin subir
-python main.py --file RUTA.png             # procesa y sube
+python main.py --file RUTA.png --dry-run   # muestra lo que se subiría, sin subir
+python main.py --file RUTA.png             # sube (solo si la mano tiene nota)
 python main.py                             # modo vigilancia
 ```

@@ -1,4 +1,7 @@
-"""SQLite (state.db) con las capturas ya procesadas, para no repetir."""
+"""SQLite (state.db) con las capturas ya procesadas, para no repetir.
+
+status: 'ok' (subida), 'sin_nota' (esperando a que se escriba la nota en PT4) o 'error'.
+"""
 import sqlite3
 from datetime import datetime
 from pathlib import Path
@@ -19,12 +22,25 @@ def _conn() -> sqlite3.Connection:
     return conn
 
 
-def is_processed(path: Path) -> bool:
+def status(path: Path) -> str | None:
     with _conn() as conn:
         row = conn.execute(
-            "SELECT 1 FROM processed WHERE path = ? AND status = 'ok'", (str(path),)
+            "SELECT status FROM processed WHERE path = ?", (str(path),)
         ).fetchone()
-    return row is not None
+    return row[0] if row else None
+
+
+def is_processed(path: Path) -> bool:
+    return status(path) == "ok"
+
+
+def waiting_for_note() -> list[tuple[Path, str]]:
+    """Capturas cuya mano aún no tenía nota en PT4: (ruta, hand_no)."""
+    with _conn() as conn:
+        rows = conn.execute(
+            "SELECT path, hand_no FROM processed WHERE status = 'sin_nota' ORDER BY processed_at"
+        ).fetchall()
+    return [(Path(p), h) for p, h in rows]
 
 
 def mark(path: Path, hand_no: str | None, status: str, message: str = "") -> None:

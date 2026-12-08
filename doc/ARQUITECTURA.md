@@ -1,6 +1,6 @@
-# Arquitectura — Poker Coach IA local → poker-library.com
+# Arquitectura — PT4 → poker-library.com
 
-v1 — 15/11/2026
+v2 — 08/12/2026 (sin IA: corrige el profesor en la web)
 
 ![Mapa mental de la arquitectura](img/mapa-mental.jpg)
 
@@ -14,11 +14,12 @@ la mano aparezca en buscar.poker-library.com con:
 - la categoría (= carpeta / tag). La carpeta local y la categoría del drag&drop
   tienen que llamarse igual.
 
-Además, en local (NO se sube a la web):
+**Sin nota no se sube.** Si guardas la captura antes de escribir la nota, la mano queda
+pendiente (`sin_nota`) y el watcher vuelve a mirar PT4 cada 30 s; en cuanto la nota
+existe, se sube.
 
-- un pre-análisis de IA local en formato `.txt`, basado en TUS apuntes del spot,
-  que se guarda en la carpeta del spot con el ID de la mano (`<SPOT>/<hand_id>.txt`).
-  Lo valido yo: si me gusta el análisis, lo pego a mano en el buscador de manos.
+La corrección la escribe el profesor en `BUSCADORV2.html` (usuario `top_reg` →
+`comentario.php` guarda `correccion` y marca la mano como `revisada`). No hay IA.
 
 Salas: de momento solo se valida **PokerStars**. El código ya soporta Winamax y
 Yatahay, que se validarán en versiones posteriores.
@@ -33,7 +34,6 @@ Yatahay, que se validarán en versiones posteriores.
 | Vigilancia de carpetas | watchdog (PollingObserver, fiable en Google Drive G:) |
 | OCR | Tesseract OCR + pytesseract + Pillow |
 | Base de datos PT4 | PostgreSQL (la de PokerTracker 4) vía psycopg2 |
-| IA | Ollama + modelo de texto `qwen2.5:7b` (sin visión: el historial de PT4 ya es exacto, la visión solo añade errores) |
 | Estado local | SQLite (`state.db`) → capturas ya procesadas |
 | Configuración | `.env` + python-dotenv |
 | Subida | requests (POST multipart con token) |
@@ -75,15 +75,9 @@ IA-CORRECTOR-MANOS/
 │   ├── pt4_connector.py      Busca la mano en PT4 por hand_no: historial, nota, tags
 │   ├── note_parser.py        Convierte la nota XML (richtext) de PT4 a texto
 │   ├── hh_parser.py          Del historial: modalidad, stake (NL25), posición hero
-│   ├── ai_analyzer.py        Prompt + apuntes del spot → Ollama → <SPOT>/<hand_id>.txt
 │   ├── library_uploader.py   POST a api_upload.php (409 = ya subida)
-│   ├── state.py              SQLite con lo ya procesado (no repite)
-│   └── pipeline.py           Orquesta los pasos para UNA captura
-│
-├── knowledge_base/           Tus apuntes, 1 archivo por spot (mismo nombre)
-│   ├── global_rules.md
-│   ├── 3BetPots.md  BlindWar.md  DudaSize.md  ErrorGrave.md
-│   └── ManosTopValue.md  OOP.md  Review.md  vsRECRE.md
+│   ├── state.py              SQLite: ok / sin_nota / error por captura
+│   └── pipeline.py           Orquesta los pasos para UNA captura (sin nota → no sube)
 │
 ├── server/
 │   └── config_api.example.php  Plantilla del token (config_api.php va solo al servidor)
@@ -94,6 +88,7 @@ IA-CORRECTOR-MANOS/
 │
 ├── tests/
 │   ├── test_parsers.py       Tests de OCR-regex, notas XML e historial
+│   ├── test_pipeline.py      Tests de la regla "sin nota no se sube" y del re-chequeo
 │   └── test_watcher.py       Tests del watcher (qué es captura, estabilidad, pendientes)
 │
 └── logs/
@@ -115,16 +110,18 @@ IA-CORRECTOR-MANOS/
    - `notes` (`id_x = id_hand`) → tu duda (XML → texto)
    - `tags` + `lookup_tags` → tags de PT4
 7. `hh_parser.py` calcula modalidad, stake y posición.
-8. `ai_analyzer.py` envía a Ollama: `global_rules.md` + `<SPOT>.md` + historial + duda.
-   Devuelve: resumen, decisión clave, veredicto, explicación, alternativa y
-   regla de apuntes aplicada. Sin EV ni números inventados.
-   Se guarda en `Hand_Review/<SPOT>/<hand_id>.txt`, junto a la captura. **No se sube.**
+8. **Si la nota está vacía no se sube**: se guarda `sin_nota` en `state.db` (con el
+   `hand_no`) y se avisa una vez. Cada 30 s el watcher vuelve a consultar PT4 para esas
+   manos (sin repetir el OCR); cuando aparece la nota, sigue al paso 9.
 9. `library_uploader.py` hace POST a `api_upload.php` con la imagen y los campos
-   (sin el análisis de IA).
+   (la nota va en `duda`).
 10. `api_upload.php` valida el token, rechaza duplicados (`hand_id`), guarda la
     imagen en `uploads/`, inserta en `manos_review` y enlaza la categoría.
-11. La mano aparece en `BUSCADORV2.html`. Revisas el `.txt`; si el análisis te
-    sirve, lo pegas en el buscador. La CORRECCIÓN la escribes tú a mano.
+11. La mano aparece en `BUSCADORV2.html`. El profesor entra con su usuario `top_reg`
+    y escribe la CORRECCIÓN (`comentario.php` → `correccion`, `estado_revision = revisada`).
+
+La duda no se puede editar desde la web una vez subida (`comentario.php` solo toca
+`correccion`); por eso se espera a que la nota exista antes de subir.
 
 ## 4. Seguridad
 

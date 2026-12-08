@@ -8,7 +8,7 @@ def test_is_capture(tmp_path, monkeypatch):
     monkeypatch.setattr(settings, "HAND_REVIEW_DIR", tmp_path)
     assert watcher.is_capture(tmp_path / "ErrorGrave" / "a.png")
     assert watcher.is_capture(tmp_path / "OOP" / "b.JPG")
-    assert not watcher.is_capture(tmp_path / "ErrorGrave" / "262442102849.txt")   # análisis IA
+    assert not watcher.is_capture(tmp_path / "ErrorGrave" / "262442102849.txt")   # no es imagen
     assert not watcher.is_capture(tmp_path / "_archivo" / "a.png")                # no es spot
     assert not watcher.is_capture(tmp_path / "a.png")                             # raíz
     assert not watcher.is_capture(tmp_path / "ErrorGrave" / "sub" / "a.png")      # subcarpeta

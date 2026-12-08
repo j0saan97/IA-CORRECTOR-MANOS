@@ -6,8 +6,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-import requests
-
 from config import settings
 
 for _stream in (sys.stdout, sys.stderr):
@@ -62,17 +60,6 @@ def run_checks() -> bool:
     except Exception as e:
         line("XX", "PT4", str(e).strip().splitlines()[0]); ok = False
 
-    # Ollama
-    try:
-        tags = requests.get(f"{settings.OLLAMA_URL}/api/tags", timeout=5).json()
-        models = [m["name"] for m in tags.get("models", [])]
-        if settings.OLLAMA_MODEL in models:
-            line("OK", "Ollama", f"modelo {settings.OLLAMA_MODEL} disponible")
-        else:
-            line("XX", "Ollama", f"falta el modelo {settings.OLLAMA_MODEL} (ollama pull)"); ok = False
-    except Exception:
-        line("XX", "Ollama", f"no responde en {settings.OLLAMA_URL} (¿está abierto?)"); ok = False
-
     # API
     if not settings.API_TOKEN or not settings.API_UPLOAD_URL:
         line("XX", "API", "falta API_UPLOAD_URL o API_TOKEN en .env"); ok = False
@@ -90,8 +77,9 @@ def run_checks() -> bool:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Poker Coach IA local")
-    parser.add_argument("--check", action="store_true", help="Comprueba PT4, Ollama, Tesseract y carpetas")
+    parser = argparse.ArgumentParser(
+        description="Sube a poker-library las capturas de Hand_Review/<SPOT>/ que tengan nota en PT4")
+    parser.add_argument("--check", action="store_true", help="Comprueba PT4, API, Tesseract y carpetas")
     parser.add_argument("--file", help="Procesa una sola captura")
     parser.add_argument("--dry-run", action="store_true", help="No sube nada a la web")
     args = parser.parse_args()
@@ -104,6 +92,9 @@ def main() -> int:
         from core import pipeline
         try:
             pipeline.process(Path(args.file), dry_run=args.dry_run)
+        except pipeline.WaitingForNote as e:
+            print(f"[!!] {e}")
+            return 0
         except Exception as e:
             print(f"[ERROR] {e}")
             return 1

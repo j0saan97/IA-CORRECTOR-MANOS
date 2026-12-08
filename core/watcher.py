@@ -17,6 +17,7 @@ log = logging.getLogger("watcher")
 POLL_SECONDS = 5        # cada cuánto mira las carpetas (PollingObserver: fiable en Google Drive)
 STABLE_SECONDS = 3      # el archivo no debe cambiar durante este tiempo para darlo por terminado
 STABLE_TIMEOUT = 300    # si en 5 min no se estabiliza, se omite (se reintenta al reiniciar)
+NOTE_RECHECK_SECONDS = 30   # cada cuánto se vuelve a mirar en PT4 si las manos sin nota ya la tienen
 
 
 def _say(msg: str, level: int = logging.INFO) -> None:
@@ -94,8 +95,24 @@ def _handle(path: Path, dry_run: bool) -> None:
     _say(f"Procesando {path.parent.name}/{path.name} ...")
     try:
         pipeline.process(path, dry_run=dry_run)
+    except pipeline.WaitingForNote as e:
+        _say(f"{path.parent.name}/{path.name}: {e}")
     except Exception as e:
         _say(f"[ERROR] {path.parent.name}/{path.name}: {e}", logging.ERROR)
+
+
+def recheck_notes() -> None:
+    """Vuelve a mirar en PT4 las manos que estaban sin nota; sube las que ya la tienen.
+    Usa el hand_no guardado (sin OCR) y no avisa de nuevo mientras sigan sin nota."""
+    for path, hand_no in state.waiting_for_note():
+        if not path.is_file():
+            continue
+        try:
+            pipeline.process(path, hand_no=hand_no)
+        except pipeline.WaitingForNote:
+            pass
+        except Exception as e:
+            _say(f"[ERROR] {path.parent.name}/{path.name}: {e}", logging.ERROR)
 
 
 def run(dry_run: bool = False) -> int:
@@ -127,8 +144,12 @@ def run(dry_run: bool = False) -> int:
     observer = PollingObserver(timeout=POLL_SECONDS)
     observer.schedule(_Handler(enqueue), str(root), recursive=True)
     observer.start()
+    next_recheck = time.monotonic() + NOTE_RECHECK_SECONDS
     try:
         while True:
+            if not dry_run and time.monotonic() >= next_recheck:
+                recheck_notes()
+                next_recheck = time.monotonic() + NOTE_RECHECK_SECONDS
             try:
                 path = q.get(timeout=1)
             except queue.Empty:

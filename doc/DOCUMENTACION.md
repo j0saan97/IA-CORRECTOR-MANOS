@@ -3,9 +3,9 @@
 ## Uso
 
 ```
-python main.py --check                     # comprueba conexiones (PT4, Tesseract, Ollama, token)
-python main.py --file RUTA.png --dry-run   # procesa una captura sin subir
-python main.py --file RUTA.png             # procesa y sube
+python main.py --check                     # comprueba conexiones (PT4, Tesseract, token)
+python main.py --file RUTA.png --dry-run   # muestra lo que se subiría, sin subir
+python main.py --file RUTA.png             # sube (solo si la mano tiene nota en PT4)
 python main.py                             # modo vigilancia: sube solo lo que guardes
 python main.py --dry-run                   # vigilancia sin subir (para probar)
 python -m pytest                           # tests
@@ -21,6 +21,10 @@ python -m pytest                           # tests
 - Espera a que el archivo deje de cambiar 3 s antes de procesarlo (captura o sync de Drive).
 - Al arrancar procesa todo lo que no esté subido. Las capturas con error se reintentan
   en cada arranque (es normal ver el mismo error en el log hasta arreglarlas o apartarlas).
+- **Sin nota en PT4 no se sube.** Sale una vez el aviso `Mano X sin nota en PT4: no se sube
+  hasta que la escribas` y la captura queda como `sin_nota` en `state.db`. Cada 30 s se
+  vuelve a consultar PT4 (usando el nº de mano ya guardado, sin repetir el OCR); en cuanto
+  la nota existe (y has cerrado la ventana de notas), se sube sola.
 - Una mano ya subida no se repite: `state.db` por archivo y 409 del servidor por `hand_id`.
 - Todo queda en `logs/pipeline.log`.
 
@@ -59,7 +63,7 @@ arrancado, se reintenta en el siguiente arranque (o con `Stop`/`Start-ScheduledT
 |------|---------------|-----------------|
 | **Carpeta** `Hand_Review/<SPOT>/` | **Sí** | Es lo ÚNICO que decide el spot y la categoría de la web. |
 | **Tag de PT4** (mismo nombre que la carpeta) | No, pero recomendado | Solo se compara con la carpeta: si no coincide, sale el aviso `(!) la mano no tiene el tag '<SPOT>' en PT4`. No se envía a la web. |
-| **Nota de mano de PT4** | **Sí** (en la práctica) | Es la `duda` que aparece en la web y lo que leerá la IA (Fase 4). Sin nota la mano se sube con la duda vacía. |
+| **Nota de mano de PT4** | **Sí** | Es la `duda` que aparece en la web. Sin nota la mano NO se sube: se espera a que la escribas. Una vez subida, la duda no se edita desde la web. |
 
 Por qué conviene poner el tag aunque no sea obligatorio:
 
@@ -77,7 +81,6 @@ Copiar [../.env.example](../.env.example) como `.env`. Nunca subir `.env` a GitH
 | `TESSERACT_CMD` | Ruta a `tesseract.exe` |
 | `PT4_DB_HOST`, `PT4_DB_PORT`, `PT4_DB_NAME`, `PT4_DB_USER`, `PT4_DB_PASSWORD` | PostgreSQL de PT4 |
 | `PT4_HAND_ENUM_TYPE` | `enum_type` de notas/tags de mano (`H`) |
-| `OLLAMA_URL`, `OLLAMA_MODEL` | Servidor y modelo de Ollama |
 | `API_UPLOAD_URL` | Endpoint `api_upload.php` (ahora dev) |
 | `API_TOKEN` | Token, igual que en `config_api.php` del servidor |
 | `HERO_ALIAS` | Nick con el que apareces en la web (`users_hand_review`) |
@@ -98,10 +101,10 @@ Copiar [../.env.example](../.env.example) como `.env`. Nunca subir `.env` a GitH
 | `.env` `HERO_ALIAS` | `jugador_alias` |
 | nota de mano PT4 | `duda` |
 | no se envía (es el "Describe la mano" de drag&drop) | `narracionMano` (queda NULL) |
-| historial completo | solo local: parseo + prompt de la IA |
-| respuesta de Ollama | no se envía: se guarda en `Hand_Review/<SPOT>/<hand_id>.txt`. La columna `analisis_ia` existe pero queda NULL |
+| historial completo | solo local: parseo (no se envía) |
+| no se envía (no hay IA) | `analisis_ia` (queda NULL) |
 | imagen | `ruta_imagen` (solo el nombre; la web antepone `uploads/`) |
-| manual en el buscador | `correccion` |
+| el profesor en el buscador (usuario `top_reg`, `comentario.php`) | `correccion` y `estado_revision = 'revisada'` |
 | `'pendiente'` | `estado_revision` |
 | automático | `fecha_registro` |
 

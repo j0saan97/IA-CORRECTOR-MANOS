@@ -20,7 +20,6 @@ SPOTS = [
 # --- Rutas ---
 HAND_REVIEW_DIR = Path(_env("HAND_REVIEW_DIR", "G:/Mi unidad/Hand_Review"))
 TESSERACT_CMD = _env("TESSERACT_CMD", "C:/Program Files/Tesseract-OCR/tesseract.exe")
-KNOWLEDGE_DIR = BASE_DIR / "knowledge_base"
 LOG_DIR = BASE_DIR / "logs"
 STATE_DB = BASE_DIR / "state.db"
 IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".bmp", ".webp"}
@@ -34,12 +33,6 @@ PT4_DB = {
     "password": _env("PT4_DB_PASSWORD"),
 }
 PT4_HAND_ENUM_TYPE = _env("PT4_HAND_ENUM_TYPE", "H")
-
-# --- Ollama ---
-OLLAMA_URL = _env("OLLAMA_URL", "http://localhost:11434")
-OLLAMA_MODEL = _env("OLLAMA_MODEL", "qwen2.5:7b")
-# Capas en GPU: vacío = lo decide Ollama; 0 = solo CPU (driver NVIDIA antiguo -> error CUDA PTX)
-OLLAMA_NUM_GPU = int(_env("OLLAMA_NUM_GPU")) if _env("OLLAMA_NUM_GPU") else None
 
 # --- Subida ---
 API_UPLOAD_URL = _env("API_UPLOAD_URL")
