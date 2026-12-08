@@ -161,10 +161,13 @@ Orden del modal:
 
 ### Filtros por defecto
 
-Al abrir el buscador ya vienen puestos **No Limit Holdem / CASH GAME / 6Max - SIN ANTE**
+Al abrir el buscador ya vienen puestos **No Limit Holdem / CASH GAME / 6Max - SIN ANTE + ZOOM**
 (nivel, rival, clasificación, estado y posición en "todos"). Se pueden cambiar normalmente.
-Se definen en `FILTROS_POR_DEFECTO` dentro de `BUSCADORV2.html`. Ojo: las manos de ZOOM
-(subtipo `ZOOM`) no salen con el filtro por defecto; hay que cambiar el subtipo.
+Se definen en `FILTROS_POR_DEFECTO` dentro de `BUSCADORV2.html`.
+
+"6Max - SIN ANTE + ZOOM" es una opción extra del desplegable de subtipo (solo en NLH / CASH GAME)
+con valor `6Max - SIN ANTE,ZOOM`: `get_hands.php` acepta varios subtipos separados por coma
+(`s.nombre IN (...)`). Elegir un subtipo suelto sigue funcionando igual.
 
 ### Borrar manos (solo el dueño)
 
