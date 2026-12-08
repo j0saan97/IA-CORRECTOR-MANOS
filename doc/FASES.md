@@ -161,6 +161,10 @@ Tareas:
   `--pt4 --dry-run` e `--imagen HAND_NO`. Tests en `tests/test_fase6.py` (38 en verde en total).
 - [x] Dry-run real (08/12/2026): 112 parejas mano/etiqueta desde el 22/11; unas 48 manos con nota
   se subirían al activarlo (la mayoría con `Review` + otra etiqueta).
+- [x] `tests/test_replay_cuadra.py`: los números de cada mano (stacks, bote = `Total pot`,
+  ganado + rake, all-in, board, cartas, nº de acciones por calle) cuadran con el resumen del
+  propio historial. Corre sobre las 86 manos reales etiquetadas desde el 22/11 (0 fallos) y
+  detecta errores metidos a propósito en el parser (86/86 y 62/86 manos).
 - [ ] Decidir si `Review` entra (`PT4_ETIQUETAS`): si no, poner las demás etiquetas en `.env`.
 - [ ] Crear en PT4 las etiquetas `4BetPots` y `MultiwayPots`.
 - [ ] Revisar unas cuantas imágenes en `imagenes_generadas/` y dar el visto bueno.
