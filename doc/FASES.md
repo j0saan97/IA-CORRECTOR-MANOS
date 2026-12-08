@@ -108,8 +108,11 @@ Cambio de enfoque el 08/12/2026: las manos las corrige el profesor en la web, si
   262442102849 (AQ, UTG, NL25, ErrorGrave) subida sola → id 43 en dev.
 - [x] Arranque con Windows: tarea `IA-Corrector-Manos` (`scripts/arranque_windows.ps1`),
   `pythonw.exe` sin ventana al iniciar sesión. Instalada y en marcha 22/11/2026.
-- [ ] Pasar a producción: confirmar `config_api.php` en la carpeta real y cambiar
-  `API_UPLOAD_URL` en `.env` a la web real.
+- [x] Producción comprobada (08/12/2026): `https://poker-library.com/api_upload.php` existe, tiene
+  `config_api.php` y el token del `.env` es válido (`check()` sin subir nada). Las imágenes subidas
+  se ven igual desde poker-library.com, buscar y dev (misma BD, `uploads/` accesible en los tres).
+- [ ] Pasar a producción: cambiar `API_UPLOAD_URL` en `.env` a
+  `https://poker-library.com/api_upload.php` y reiniciar la tarea de Windows.
 - [ ] Opcional: `HAND_REVIEW_DIR` → `G:/Mi unidad/Hand_Review` (Google Drive).
 
 ## Fase 6 — Subida desde PT4 sin capturas (objetivo final)
@@ -174,8 +177,10 @@ Tareas:
      textos de la misma línea tienen al menos 6 px entre ellos.
   Detectó dos fallos reales de diseño en mesas de 9 (stack del hero bajo sus cartas y
   "UTG+1Fold" pegado), ya corregidos.
-- [ ] Decidir si `Review` entra (`PT4_ETIQUETAS`): si no, poner las demás etiquetas en `.env`.
-- [ ] Crear en PT4 las etiquetas `4BetPots` y `MultiwayPots`.
-- [ ] Revisar unas cuantas imágenes en `imagenes_generadas/` y dar el visto bueno.
-- [ ] Activar: `PT4_AUTO=1` en `.env`, reiniciar la tarea de Windows, comprobar en la web.
-- [ ] Merge de la rama a `dev` y `main`.
+- [x] `Review` entra (08/12/2026): son manos genéricas para revisar, sin spot concreto.
+  `PT4_ETIQUETAS` vacío = todos los spots, Review incluido.
+- [x] Etiquetas `4BetPots` (id 22) y `MultiwayPots` (id 23) creadas en PT4, nombre exacto.
+- [x] Imágenes revisadas y aprobadas por el usuario (diseño nuevo, 85 regeneradas).
+- [x] Merge de la rama a `dev` (08/12/2026).
+- [ ] Activar (cuando el usuario lo diga): `PT4_AUTO=1` en `.env`, reiniciar la tarea, comprobar en la web.
+- [ ] Merge a `main`.
